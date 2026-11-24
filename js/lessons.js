@@ -91,6 +91,21 @@ window.LESSONS = (() => {
     { id: "ghost",      en: "ghost",        vi: "con ma",            a: "a ghost" },
     { id: "skeleton",   en: "skeleton",     vi: "bộ xương",          a: "a skeleton" },
     { id: "pumpkin",    en: "pumpkin",      vi: "quả bí ngô",        a: "a pumpkin" },
+    // Tháng 11 – tuần 3: counting, colors, shapes
+    { id: "boy",        en: "boy",          vi: "bạn trai",          a: "a boy" },
+    { id: "girl",       en: "girl",         vi: "bạn gái",           a: "a girl" },
+    { id: "children",   en: "children",     vi: "các bạn nhỏ",       a: "children", pl: true, find: "Find the children." },
+    { id: "two",        en: "two",          vi: "số hai",            a: "two", find: "Find number two." },
+    { id: "blue",       en: "blue",         vi: "màu xanh dương",    a: "blue", find: "Find blue." },
+    { id: "circle",     en: "circle",       vi: "hình tròn",         a: "a circle" },
+    { id: "square",     en: "square",       vi: "hình vuông",        a: "a square" },
+    { id: "triangle",   en: "triangle",     vi: "hình tam giác",     a: "a triangle" },
+    // counting pictures for "How many …?" (only used as question pictures, never in a day's flashcards)
+    { id: "n_boy1",     en: "one boy",      vi: "một bạn trai",      a: "one boy", noQuiz: true },
+    { id: "n_boy2",     en: "two boys",     vi: "hai bạn trai",      a: "two boys", noQuiz: true },
+    { id: "n_girl1",    en: "one girl",     vi: "một bạn gái",       a: "one girl", noQuiz: true },
+    { id: "n_girl2",    en: "two girls",    vi: "hai bạn gái",       a: "two girls", noQuiz: true },
+    { id: "n_kids2",    en: "two children", vi: "hai bạn nhỏ",       a: "two children", noQuiz: true },
   ];
   const EDGES = ["#ff4f9a", "#ff2d2d", "#a83232", "#7a3a10", "#f07a10", "#7cc02a", "#1a8ac6", "#8a4fd8", "#e0a800"];
   WORDS.forEach((w, i) => { w.edge = EDGES[i % EDGES.length]; });
@@ -252,12 +267,68 @@ window.LESSONS = (() => {
       ],
       extra: ["explore"],
     },
+    {
+      id: "t11w3", month: 11, from: "2026-11-23", to: "2026-11-27", dates: "23 – 27/11",
+      en: "How many? Colors & shapes", vi: "Đếm số, màu sắc & hình học", theme: "shapes", cover: "triangle",
+      days: [
+        { d: "23, 27/11", words: ["boy", "girl", "children", "one", "two"] },
+        { d: "24 – 27/11", words: ["red", "blue", "yellow"] },
+        { d: "24 – 27/11", words: ["circle", "square", "triangle"] },
+      ],
+      qa: [
+        { type: "ask", q: "How many boys are there?", a: "{a}.", items: ["n_boy1", "n_boy2"] },
+        { type: "ask", q: "How many girls are there?", a: "{a}.", items: ["n_girl1", "n_girl2"] },
+        { type: "ask", q: "How many children are there?", a: "{a}.", items: ["n_kids2"] },
+        { type: "ask", q: "What color is it?", a: "It's {en}.", items: ["red", "blue", "yellow"] },
+        { type: "ask", q: "What is it?", a: "It's {a}.", items: ["circle", "square", "triangle"] },
+        { type: "say", lines: ["It's a blue circle."], pic: "circle" },
+        { type: "say", lines: ["It's a yellow square."], pic: "square" },
+        { type: "say", lines: ["It's a red triangle."], pic: "triangle" },
+      ],
+      extra: [],
+    },
   ];
   const MONTHS = [
     { id: 8,  en: "August",   vi: "Tháng 8",  art: "beach" },
     { id: 9,  en: "September", vi: "Tháng 9", art: "school" },
     { id: 10, en: "October",  vi: "Tháng 10", art: "pumpkin" },
+    { id: 11, en: "November", vi: "Tháng 11", art: "triangle" },
   ];
+
+  /* ---------- tests (the school's "Lịch thi" sheets) ----------
+     upTo: the test covers the weeks that started before that day */
+  const EXAMS = [
+    {
+      id: "pc1", en: "Progress check 1", vi: "Kiểm tra định kỳ 1", cls: "Little Star 2", upTo: "2026-11-09",
+      days: [
+        { d: "2026-11-09", kind: "mock" }, { d: "2026-11-10", kind: "mock" },
+        { d: "2026-11-11", kind: "speak" }, { d: "2026-11-12", kind: "speak" }, { d: "2026-11-13", kind: "speak" },
+        { d: "2026-11-16", kind: "speak" }, { d: "2026-11-17", kind: "speak" }, { d: "2026-11-18", kind: "speak" },
+        { d: "2026-11-19", kind: "backup" }, { d: "2026-11-20", kind: "backup" },
+        { d: "2026-11-29", kind: "result" },
+      ],
+    },
+  ];
+  const EXAM_KINDS = {
+    mock: { en: "Mock test", vi: "Thi thử" }, speak: { en: "Speaking test", vi: "Các lớp thi nói" },
+    backup: { en: "Backup", vi: "Quay bổ sung" }, result: { en: "Result", vi: "Kết quả thi (dự kiến)" },
+  };
+
+  /* ---------- virtual teacher: what she says, and the answer Mây can copy ---------- */
+  const TEACHER = {
+    hello: { q: "Hello, Mây!", a: "Hello, teacher!" },
+    chat: [
+      { id: "feel", q: "How are you?", a: "I'm happy." },
+      { id: "name", q: "What's your name?", a: "My name is Mây." },
+      { id: "age", q: "How old are you?", a: null }, // answer = the age chosen on the teacher page
+    ],
+    ages: { 3: "I'm three.", 4: "I'm four.", 5: "I'm five.", 6: "I'm six.", 7: "I'm seven." },
+    keys: {
+      intro: "I'm your teacher. Let's talk!", turn: "Your turn!", repeat: "Can you say it?", together: "Let's say it together.",
+      again: "Say it again, please.", good: "Good job, Mây!", bye: "Goodbye, Mây! See you next time!",
+      speak: "Speaking test! Let's practice.", mock: "Mock test! Listen and choose.",
+    },
+  };
   WEEKS.forEach((wk, i) => {
     wk.n = WEEKS.filter((x, j) => j <= i && x.month === wk.month).length;
     wk.fresh = [...new Set(wk.days.filter(d => !d.review).flatMap(d => d.words))];
@@ -326,13 +397,14 @@ window.LESSONS = (() => {
     // cheering and guiding: after a wrong answer, or when the answer takes long
     try1: "Almost! Try again.", try2: "Good try! Look again.", try3: "Don't worry. You can do it!", try4: "Listen again. Try one more time.",
     got_it: "You got it! Good job!", look_shine: "Look at the shining one!",
+    test_start: "Let's start the test!", test_done: "You finished the test! Well done!",
     slow1: "Take your time.", slow2: "Listen carefully.", slow3: "Are you ready? Tap your answer!", need_help: "Need help? Look at the shining one!",
   };
   /* the supermarket sells the food words of the lessons */
-  const FOOD = ["apple", "banana", "sandwich", "hotdog", "icecream", "water", "juice", "milk", "mooncake", "pineapple"];
   /* ---------- stickers: one for every 5 stars, drawn at random (doubles are counted).
      Every sticker is used in "My friend": food → Eat, wear → Dress, scene/deco → Play, bath/sleep → their rooms.
      voice: an older line key that already has an mp3; otherwise the key is made from the kind (eat_, put_, go_, use_) */
+const FOOD = ["apple", "banana", "sandwich", "hotdog", "icecream", "water", "juice", "milk", "mooncake", "pineapple"];
   const STICKERS = [
     // food
     { id: "banana", en: "banana", art: "e_banana", kind: "food", say: "Eat a banana." },
@@ -404,6 +476,18 @@ window.LESSONS = (() => {
     { id: "xmastree", en: "Christmas tree", art: "f_xmastree", kind: "deco" }, { id: "planet", en: "planet", art: "f_planet", kind: "deco" },
     { id: "shell", en: "shell", art: "f_shell", kind: "deco" },
   ];
+  /* lesson stickers: every picture of a lesson is also a sticker (food can be eaten, the rest decorates the Play room).
+     Adding a week adds its stickers – nothing to do by hand. week = the week that taught it (the sticker book groups them by month). */
+  const DRINKS = ["water", "milk", "juice"];
+  const STARTER_IDS = ["apple"]; // My friend always has these
+  WEEKS.forEach(wk => wk.fresh.forEach(id => {
+    const w = W[id];
+    if (!w || w.noQuiz || STARTER_IDS.includes(id) || STICKERS.some(st => st.id === id || st.art === id)) return;
+    const food = FOOD.includes(id);
+    STICKERS.push(food
+      ? { id, en: w.en, art: id, kind: "food", week: wk.id, say: `${DRINKS.includes(id) ? "Drink" : "Eat"} ${w.a}.` }
+      : { id, en: w.en, art: id, kind: "deco", week: wk.id });
+  }));
   const USE_KEY = { food: "eat_", wear: "put_", scene: "go_", bath: "use_", sleep: "use_" };
   STICKERS.forEach(s => { if (s.say) s.voice = s.voice || USE_KEY[s.kind] + s.id; });
 
@@ -423,9 +507,12 @@ window.LESSONS = (() => {
       if (s.say && !L[s.voice]) L[s.voice] = s.say;
     });
     L.go_park = "Let's go to the park!";
+    [TEACHER.hello, ...TEACHER.chat].forEach(x => { L[slug(x.q)] = x.q; if (x.a) L[slug(x.a)] = x.a; });
+    Object.values(TEACHER.ages).forEach(t => { L[slug(t)] = t; });
+    Object.entries(TEACHER.keys).forEach(([k, t]) => { L["t_" + k] = t; });
     FOOD.forEach(id => { L["need_" + id] = `I need ${W[id].a}.`; });
     return L;
   }
 
-  return { WORDS, W, WEEKS, MONTHS, LETTERS, STICKERS, FOOD, slug, qaLines, allLines };
+  return { WORDS, W, WEEKS, MONTHS, EXAMS, EXAM_KINDS, TEACHER, LETTERS, STICKERS, FOOD, slug, qaLines, allLines };
 })();

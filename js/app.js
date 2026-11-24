@@ -54,9 +54,9 @@
     const lt = ctx && ctx.letter && LETTERS[ctx.letter];
     return lt && w.en[0].toLowerCase() === lt.low ? `<span class="first-letter" style="color:${lt.color}">${w.en[0]}</span>${w.en.slice(1)}` : w.en;
   };
-  const head = (en, vi) => `
+  const head = (en, vi, back) => `
     <div class="page-head">
-      <a class="back" href="${ctx ? ctx.back : "#home"}" aria-label="Back">${I.back}</a>
+      <a class="back" href="${back || (ctx ? ctx.back : "#home")}" aria-label="Back">${I.back}</a>
       <h1 class="page-title">${en}<small>${vi}</small></h1>
       ${L.buddyHTML("sm")}
     </div>`;
@@ -64,7 +64,7 @@
   const finish = act => L.markDone(ctx.scope, act);
   const STEPS = ["words", "find", "qa"];
   const starsHTML = scope => `<span class="wstars" aria-label="Stars">${STEPS.map(s => `<i class="${L.isDone(scope, s) ? "on" : ""}">${I.star}</i>`).join("")}</span>`;
-  const TINT = { camp: "#c7f0b5", picnic: "#ffe0b8", vietnam: "#ffd2cc", school: "#ffe28a", moon: "#ddd6ff", face: "#ffd6e5", family: "#c9e8ff", halloween: "#ffd7a8" };
+  const TINT = { camp: "#c7f0b5", picnic: "#ffe0b8", vietnam: "#ffd2cc", school: "#ffe28a", moon: "#ddd6ff", face: "#ffd6e5", family: "#c9e8ff", halloween: "#ffd7a8", shapes: "#d4f1ff" };
 
   let cleaners = [];
   const onLeave = fn => cleaners.push(fn);
@@ -109,15 +109,21 @@
     { r: "play/match3",   en: "Match 3",       vi: "Xếp 3 hình",       im: "e_party",    tint: "#ffd0dd" },
     { r: "play/shadow",   en: "Shadow match",  vi: "Tìm cái bóng",     im: "e_sparkles", tint: "#e3d7ff" },
   ];
+  /* games turned off for now – remove from this list to bring one back */
+  const OFF = new Set(["bubbles", "match3", "shadow"]);
+  const isOn = d => !OFF.has(d.r.split("/").pop());
   const doorHTML = d => `
     <a class="door" href="#${d.r}" style="--tint:${d.tint}">
       <span class="door-pic"><img src="${img(d.im)}" alt=""></span>
       <b>${d.en}</b><span>${d.vi}</span>
     </a>`;
 
+  /* the month shown on Home: this month, unless Mây picked another one during this visit */
+  let homeMonth = null;
+  delete L.save.month;
   function home() {
     const now = currentWeek();
-    const month = L.save.month && monthOf(L.save.month) ? L.save.month : now.month;
+    const month = homeMonth && monthOf(homeMonth) ? homeMonth : now.month;
     view.innerHTML = `
       <section class="hero">
         ${L.buddyHTML("lg")}
@@ -137,6 +143,10 @@
           <span class="rv-icon" aria-hidden="true">${I.again}</span>
           <b>Ôn bài</b><span>Review · 2 phút</span>
         </a>
+        ${homeExam() ? `<a class="review-card exam-card" href="#test/${homeExam().id}">
+          <span class="rv-icon" aria-hidden="true">📝</span>
+          <b>Kiểm tra</b><span>${homeExam().en}</span>
+        </a>` : ""}
       </section>
       <section class="months">
         <div class="month-tabs" role="tablist" aria-label="Months">
@@ -146,7 +156,7 @@
       </section>
       <section class="shelf">
         <h2 class="shelf-title">Góc vui chơi <small>Play corner · từ vựng ${monthOf(now.month).vi.toLowerCase()}</small></h2>
-        <nav class="doors" aria-label="Play corner">${PLAY.map(doorHTML).join("")}</nav>
+        <nav class="doors" aria-label="Play corner">${PLAY.filter(isOn).map(doorHTML).join("")}</nav>
       </section>`;
     const grid = $("#weekGrid");
     const showMonth = m => {
@@ -157,7 +167,7 @@
         </a>`;
       $$(".mtab").forEach(t => t.setAttribute("aria-selected", String(+t.dataset.m === m)));
     };
-    $$(".mtab").forEach(t => t.onclick = () => { L.save.month = +t.dataset.m; L.persist(); sfx("flip"); showMonth(+t.dataset.m); });
+    $$(".mtab").forEach(t => t.onclick = () => { homeMonth = +t.dataset.m; sfx("flip"); showMonth(+t.dataset.m); });
     showMonth(month);
   }
 
@@ -184,15 +194,16 @@
     { r: base + "/shadow",   en: "Shadow match",  vi: "Tìm cái bóng",  im: pics[2],     tint: "#e3d7ff" },
     { r: base + "/match3",   en: "Match 3",       vi: "Xếp 3 hình",    im: "e_party",   tint: "#ffd0dd" },
     { r: base + "/taphear",  en: "Tap & hear",    vi: "Chạm và nghe",  im: pics[0],     tint: "#ffe28a" },
-  ].map(doorHTML).join("");
+  ].filter(isOn).map(doorHTML).join("");
 
   function weekPage(wk) {
+    homeMonth = wk.month;
     const base = "#w/" + wk.id;
     const hasSay = wk.qa.some(q => q.type === "say");
     const m = monthOf(wk.month);
     const pics = [0, 1, 2].map(i => wk.fresh[i] || wk.cover);
     view.innerHTML = `
-      ${head(wk.en, `${m.vi} · Tuần ${wk.n} · ${wk.dates}`)}
+      ${head(wk.en, `${m.vi} · Tuần ${wk.n} · ${wk.dates}`, "#home")}
       <section class="week-hero" style="--tint:${TINT[wk.theme]}">
         <div class="wh-pics">${wk.fresh.slice(0, 8).map(id => `<button class="wh-pic" data-id="${id}" aria-label="${W[id].en}"><img src="${img(id)}" alt=""></button>`).join("")}</div>
         <p class="wh-vi"><b>${wk.vi}</b> · ${wk.fresh.length} từ mới${wk.review.length ? ` · ${wk.review.length} từ ôn tập` : ""} ${starsHTML(wk.id)}</p>
@@ -203,6 +214,7 @@
         ${tile(base + "/find", 2, "Listen & find", "Nghe và chọn hình", emojiArt("👂"), L.isDone(wk.id, "find"))}
         ${tile(base + "/qa", 3, "Ask & answer", "Nghe câu hỏi, chọn câu trả lời", emojiArt("💬"), L.isDone(wk.id, "qa"))}
         ${hasSay ? tile(base + "/say", 4, "Say it", "Nói theo cô", emojiArt("🗣️"), L.isDone(wk.id, "say")) : ""}
+        ${tile(base + "/teacher", hasSay ? 5 : 4, "Talk with teacher", "Nói chuyện với cô giáo", emojiArt("👩‍🏫"), L.isDone(wk.id, "teacher"))}
       </nav>
       ${wk.extra.length || wk.song ? `
       <h2 class="step-title">Hoạt động của tuần <small>This week's fun</small></h2>
@@ -223,10 +235,11 @@
 
   /* ================= MONTH PAGE: review the whole month ================= */
   function monthPage(m) {
+    homeMonth = m.id;
     const wks = WEEKS.filter(wk => wk.month === m.id), base = "#m/" + m.id;
     const pics = shuffle(ctx.fresh).map(w => w.id);
     view.innerHTML = `
-      ${head(m.vi, `${m.en} · ôn cả tháng`)}
+      ${head(m.vi, `${m.en} · ôn cả tháng`, "#home")}
       <div class="week-grid">${wks.map(wk => weekCard(wk, wk === currentWeek())).join("")}</div>
       <h2 class="step-title">Ôn cả tháng <small>${ctx.fresh.length} từ · Month review</small></h2>
       <nav class="steps">
@@ -234,6 +247,7 @@
         ${tile(base + "/find", 2, "Listen & find", "Nghe và chọn hình", emojiArt("👂"), L.isDone(ctx.scope, "find"))}
         ${tile(base + "/qa", 3, "Ask & answer", "Hỏi và đáp", emojiArt("💬"), L.isDone(ctx.scope, "qa"))}
         ${tile(base + "/mix", 4, "Big quiz", "Đố vui cả tháng", emojiArt("🏆"), L.isDone(ctx.scope, "mix"))}
+        ${tile(base + "/teacher", 5, "Talk with teacher", "Nói chuyện với cô giáo", emojiArt("👩‍🏫"), L.isDone(ctx.scope, "teacher"))}
       </nav>
       <h2 class="step-title">Trò chơi <small>Games</small></h2>
       <nav class="doors">${gameDoors(base.slice(1), pics)}</nav>`;
@@ -252,6 +266,7 @@
     const pct = ((L.STARS_PER_STICKER - need) / L.STARS_PER_STICKER) * 100;
     const slot = st => {
       const n = L.count(st.id);
+      if (!n && s.used && s.used[st.id]) return `<button class="sticker-slot has empty" data-id="${st.id}" aria-label="${st.en} (eaten)"><span class="sticker-art">${L.stickerArt(st)}</span><i class="st-count">×0</i></button>`;
       return n
         ? `<button class="sticker-slot has ${fresh.has(st.id) ? "new" : ""}" data-id="${st.id}" aria-label="${st.en}${n > 1 ? " ×" + n : ""}"><span class="sticker-art">${L.stickerArt(st)}</span>${n > 1 ? `<i class="st-count">×${n}</i>` : ""}</button>`
         : `<div class="sticker-slot locked" aria-label="Locked sticker"><span class="sticker-art">${L.stickerArt(st)}</span><span class="lock">?</span></div>`;
@@ -266,8 +281,9 @@
         <b class="sticker-total">${L.owned()} / ${L.STICKERS.length}</b>
         <a class="btn pink use-stickers" href="#care">${I.star} Dùng sticker <small>My friend</small></a>
       </div>
-      ${SHELVES.map(sh => {
-        const list = L.STICKERS.filter(st => sh.kinds.includes(st.kind));
+      ${[...SHELVES, ...MONTHS.slice().reverse().map(m => ({ month: m.id, en: "Lessons · " + m.en, vi: "Từ bài học " + m.vi.toLowerCase() }))].map(sh => {
+        const list = L.STICKERS.filter(st => sh.month ? st.week && WEEKS.find(wk => wk.id === st.week).month === sh.month : !st.week && sh.kinds.includes(st.kind));
+        if (!list.length) return "";
         return `<section class="shelf">
           <h2 class="step-title">${sh.vi} <small>${sh.en} · ${list.filter(st => L.count(st.id)).length}/${list.length}</small></h2>
           <div class="sticker-book">${list.map(slot).join("")}</div>
@@ -350,11 +366,11 @@
     qa: ["Ask & answer", "Nghe câu hỏi – chọn câu trả lời đúng"],
     mix: ["Big quiz", "Đố vui – nghe và chọn"],
   };
-  function quiz(mode) {
-    const id = pageId, N = 8, pool = quizWords();
+  function quiz(mode, opts = {}) {
+    const id = pageId, N = opts.n || 8, pool = quizWords(), log = [];
     const rounds = buildRounds(mode, N);
     let n = 0, got = 0, streak = 0, lastMiss = false, prev = null;
-    const [en, vi] = ctx.scope === "review" ? ["Review", "Ôn bài – nghe và chọn"] : TITLES[mode];
+    const [en, vi] = opts.title ? opts.title : ctx.scope === "review" ? ["Review", "Ôn bài – nghe và chọn"] : ctx.exam && mode === "mix" ? ["Mock test", "Thi thử – nghe và chọn"] : TITLES[mode];
     view.innerHTML = `
       ${head(en, vi)}
       <div class="find-top">
@@ -386,7 +402,7 @@
     /* a correct choice: stars, learning record, then the next round */
     async function right(el, wid, misses, ...voice) {
       sfx("good"); clearTimeout(idleT);
-      if (wid) L.learn(wid, misses === 0);
+      if (wid) { L.learn(wid, misses === 0); log.push({ id: wid, ok: misses === 0 }); }
       if (misses === 0) { got++; streak++; $$(".progress i")[n].classList.add("got"); addStar(1, el); } else streak = 0;
       lastMiss = misses > 0;
       await say(...voice, misses ? "got_it" : praise());
@@ -395,8 +411,9 @@
     }
     function next(first) {
       if (n >= rounds.length) {
+        if (opts.onDone) { opts.onDone({ got, total: rounds.length, log }); return; }
         finish(mode);
-        celebrate({ title: `${got} / ${rounds.length}`, sub: got >= rounds.length - 2 ? "Mây giỏi quá!" : "Cố lên nhé Mây!", again: () => render(() => quiz(mode)) });
+        celebrate({ title: `${got} / ${rounds.length}`, sub: got >= rounds.length - 2 ? "Mây giỏi quá!" : "Cố lên nhé Mây!", again: () => render(() => quiz(mode, opts)) });
         return;
       }
       const r = rounds[n];
@@ -1169,7 +1186,9 @@
   }
 
   function memory() {
-    const id = pageId, LEVELS = [2, 3, 3], pool = uniqEn(quizWords());
+    const id = pageId, LEVELS = [2, 3, 3, 4, 6];
+    let pool = uniqEn(quizWords());
+    if (pool.length < 6) pool = uniqEn([...pool, ...shuffle(reviewCtx().words.filter(w => !w.noQuiz))]).slice(0, Math.max(6, pool.length));
     let level = 0;
     view.innerHTML = `
       ${head("Find the same", "Lật thẻ tìm hai hình giống nhau")}
@@ -1424,7 +1443,8 @@
         if (!L.owns(it)) return lockedTile(it);
         const label = it === "goodnight" && night ? "good morning" : ITEM(it).en;
         const art = it === "goodnight" && night ? `<img src="${img("e_sun")}" alt="">` : itemArt(it);
-        return `<button class="care-item ${isWear(it) && wear.has(it) ? "on" : ""}" data-it="${it}" aria-label="${label}">${art}<b>${label}</b></button>`;
+        const left = L.isConsumable(it) ? `<i class="st-count">×${L.count(it)}</i>` : "";
+        return `<button class="care-item ${isWear(it) && wear.has(it) ? "on" : ""}" data-it="${it}" aria-label="${label}">${art}<b>${label}</b>${left}</button>`;
       }).join("")}</div>`;
       $$(".care-item", tray).forEach(b => b.onclick = () => use(b));
     }
@@ -1747,6 +1767,7 @@
         if (!alive(id)) return;
         fmood("eat", 1500); sfx("munch");
         firstUse(it, fw); needUp("food", 22);
+        if (L.isConsumable(it)) { L.consume(it); renderTray(); }
         await say(info.voice, "yummy");
         if (!alive(id)) return;
         fmood("happy", 1500); L.floaters(fw, "e_heart", 4);
@@ -1936,17 +1957,418 @@
     later(() => ask("tidy_intro"), 300);
   }
 
+  /* ================= TALK WITH TEACHER: she asks, Mây answers out loud =================
+     The teacher's voice is the recorded mp3 lines. Mây's answer is recorded with the microphone:
+     the page listens for her voice (no speech-to-text, nothing leaves the device), then the teacher
+     praises her and says the model answer. Her recordings can be played back at the end.
+     No microphone (or not allowed): Mây answers, then taps "Mây trả lời rồi!". */
+  const TEACHER_SVG = `<svg class="tface" viewBox="0 0 120 120" aria-hidden="true">
+      <circle cx="60" cy="34" r="17" fill="#6b3f26" stroke="#3a2a1f" stroke-width="3"/>
+      <path d="M22 70c0-30 16-44 38-44s38 14 38 44v30H22z" fill="#6b3f26" stroke="#3a2a1f" stroke-width="3"/>
+      <path d="M30 120c2-18 14-26 30-26s28 8 30 26z" fill="#ff8fab" stroke="#3a2a1f" stroke-width="3"/>
+      <ellipse cx="60" cy="66" rx="27" ry="29" fill="#ffd9bd" stroke="#3a2a1f" stroke-width="3"/>
+      <path d="M33 58c6-14 18-20 27-20s21 6 27 20c-10-6-20-9-27-9s-17 3-27 9z" fill="#6b3f26"/>
+      <circle cx="49" cy="66" r="3.4" fill="#3a2a1f"/><circle cx="71" cy="66" r="3.4" fill="#3a2a1f"/>
+      <circle cx="42" cy="76" r="4.5" fill="#ffb3c4" opacity=".8"/><circle cx="78" cy="76" r="4.5" fill="#ffb3c4" opacity=".8"/>
+      <ellipse class="tmouth" cx="60" cy="81" rx="7" ry="3.2" fill="#c2405a" stroke="#3a2a1f" stroke-width="2"/>
+      <path d="M86 40l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6-4.5-4 6-1z" fill="#ffc53d" stroke="#3a2a1f" stroke-width="1.6"/>
+    </svg>`;
+
+  /* microphone: one stream per page, closed when leaving (the browser's mic light goes off) */
+  function openMic() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) return Promise.resolve(null);
+    return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).catch(() => null);
+  }
+  /* record one answer: stops ~1 s after Mây stops talking, or when nobody talks for 7 s */
+  function recordAnswer(stream, ac, onLevel) {
+    let stop;
+    const done = new Promise(res => {
+      const src = ac.createMediaStreamSource(stream), an = ac.createAnalyser();
+      an.fftSize = 1024; src.connect(an);
+      const buf = new Float32Array(an.fftSize);
+      const chunks = [], rec = new MediaRecorder(stream);
+      rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+      const t0 = performance.now();
+      let floor = 0.004, n = 0, spoke = 0, quietSince = 0, last = t0, raf = 0, ended = false;
+      rec.onstop = () => { src.disconnect(); res({ spoke: spoke >= 250, blob: chunks.length ? new Blob(chunks, { type: rec.mimeType || "audio/webm" }) : null }); };
+      stop = () => { if (ended) return; ended = true; cancelAnimationFrame(raf); onLevel(0); try { rec.stop(); } catch (e) { res({ spoke: false, blob: null }); } };
+      const tick = now => {
+        an.getFloatTimeDomainData(buf);
+        let sum = 0; for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+        const rms = Math.sqrt(sum / buf.length), dt = now - last; last = now;
+        if (now - t0 < 300) { floor = (floor * n + rms) / ++n; } // room noise
+        const loud = now - t0 >= 300 && rms > Math.max(0.018, floor * 2.8);
+        onLevel(Math.min(1, rms / 0.12));
+        if (loud) { spoke += dt; quietSince = 0; } else if (spoke && !quietSince) quietSince = now;
+        const t = now - t0;
+        if ((spoke >= 250 && quietSince && now - quietSince > 1100) || (!spoke && t > 7000) || t > 12000) { stop(); return; }
+        raf = requestAnimationFrame(tick);
+      };
+      rec.start(); raf = requestAnimationFrame(tick);
+    });
+    return { done, stop: () => stop && stop() };
+  }
+
+  /* the questions: hello, two small-talk questions, then questions from the lesson */
+  function talkItems(n) {
+    const T = L.TEACHER, age = L.save.age;
+    const items = [{ q: T.hello.q, a: T.hello.a, pic: null }];
+    shuffle(T.chat).slice(0, 2).forEach(x => items.push({ q: x.q, a: x.id === "age" ? T.ages[age] || null : x.a, pic: x.id === "feel" ? "happy" : null }));
+    const groups = ctx.qa.map(qa => {
+      if (qa.type === "say") return shuffle(qa.lines).map(t => ({ q: t, a: t, pic: qa.pic, repeat: true }));
+      if (qa.type === "ask") return shuffle(qa.items).map(id => { const x = L.qaLines(qa, id); return { q: x.q, a: x.a, pic: id }; });
+      if (qa.type === "yesno") return shuffle(qa.items).map(id => { const x = L.qaLines(qa, id); return { q: x.q, a: x.yes, pic: id }; });
+      return []; // "Point to …" needs a finger, not a voice
+    }).filter(g => g.length);
+    const lesson = [];
+    for (let g = shuffle(groups), k = 0; lesson.length < n && g.some(x => x.length); k++) {
+      const it = g[k % g.length].shift();
+      if (it && !lesson.some(x => x.q === it.q && x.a === it.a)) lesson.push(it);
+    }
+    return items.concat(shuffle(lesson));
+  }
+
+  function teacher(opts = {}) {
+    const id = pageId, T = L.TEACHER;
+    const title = opts.title || ["Talk with teacher", "Nói chuyện với cô giáo"];
+    const ageChips = () => Object.keys(T.ages).map(a => `<button class="chip age" data-age="${a}" aria-pressed="${String(+a === L.save.age)}">${a}<small>tuổi</small></button>`).join("");
+    view.innerHTML = `
+      ${head(title[0], title[1])}
+      <section class="talk panel" id="talk">
+        <div class="talk-teacher">
+          <div class="tbox" id="tbox">${TEACHER_SVG}</div>
+          <p class="tname">Ms. Sunny</p>
+        </div>
+        <div class="talk-main" id="tmain">
+          <div class="t-bubble"><b>Hello Mây!</b><span>Cô giáo hỏi, Mây bấm nút 🎤 rồi trả lời bằng giọng nói nhé.</span></div>
+          <div class="age-row"><span>Mây mấy tuổi?</span>${ageChips()}</div>
+          <button class="btn green big" id="startTalk">${I.next} Bắt đầu</button>
+          <p class="talk-note">Bấm Bắt đầu rồi cho phép dùng micro. Giọng của Mây chỉ được ghi tạm trên máy này để nghe lại, không gửi đi đâu, và sẽ mất khi rời trang.</p>
+        </div>
+      </section>`;
+    const tbox = $("#tbox"), main = $("#tmain");
+    $$(".chip.age").forEach(c => c.onclick = () => {
+      L.save.age = +c.dataset.age; L.persist(); sfx("pop");
+      $$(".chip.age").forEach(x => x.setAttribute("aria-pressed", String(x === c)));
+    });
+    const talk = async (...keys) => { tbox.classList.add("talking"); const ok = await say(...keys); tbox.classList.remove("talking"); return ok && alive(id); };
+
+    let stream = null, ac = null, cur = null;
+    const urls = [];
+    onLeave(() => {
+      if (cur) cur.stop();
+      if (stream) stream.getTracks().forEach(t => t.stop());
+      if (ac) ac.close().catch(() => {});
+      if (!opts.keepUrls) urls.forEach(u => URL.revokeObjectURL(u));
+    });
+
+    $("#startTalk").onclick = async () => {
+      main.innerHTML = `<p class="talk-wait">…</p>`;
+      stream = await openMic();
+      if (!alive(id)) { if (stream) stream.getTracks().forEach(t => t.stop()); return; }
+      if (stream) { ac = new (window.AudioContext || window.webkitAudioContext)(); ac.resume().catch(() => {}); }
+      run(talkItems(opts.n || 4));
+    };
+
+    /* the 🎤 button: tap to talk, it stops by itself when Mây stops talking (or tap again) */
+    function micTurn(btn, label, ring, onStart) {
+      return new Promise(res => {
+        let state = "ready", nudge = 0;
+        const set = (st, text) => { state = st; btn.dataset.state = st; label.textContent = text; };
+        set("ready", "Bấm để nói");
+        nudge = later(() => { if (state === "ready" && alive(id)) talk("t_turn"); }, 9000);
+        btn.onclick = async () => {
+          if (state === "ready") {
+            clearTimeout(nudge); hush(); onStart();
+            set("rec", "Mây nói đi… (bấm để dừng)"); sfx("pop");
+            cur = recordAnswer(stream, ac, v => ring.style.setProperty("--lv", v.toFixed(2)));
+            const r = await cur.done; cur = null;
+            if (!alive(id)) return res(null);
+            set("done", "");
+            res(r);
+          } else if (state === "rec" && cur) cur.stop();
+        };
+      });
+    }
+
+    async function run(items) {
+      const answers = [];
+      if (!(await talk(opts.intro || "t_intro"))) return;
+      for (let k = 0; k < items.length; k++) {
+        const it = items[k];
+        const qKey = slug(it.q), aKey = it.a ? slug(it.a) : null;
+        main.innerHTML = `
+          <div class="t-bubble"><b>${it.repeat ? "Can you say it?" : it.q}</b>${it.repeat ? `<span>${it.q}</span>` : ""}</div>
+          ${it.pic ? `<div class="talk-pic" style="--edge:${W[it.pic] ? W[it.pic].edge : "#ffc53d"}"><img src="${img(it.pic)}" alt=""></div>` : ""}
+          <div class="m-bubble" id="mb"><span class="who" aria-hidden="true">🧒</span><span class="m-text" id="mt">${it.a ? `<span class="hint-text">${it.a}</span>` : "…"}</span></div>
+          <div class="talk-ctl">
+            <button class="btn round white" id="tq" aria-label="Hear the question again">${I.sound}</button>
+            ${stream
+              ? `<button class="mic" id="mic" data-state="wait" aria-label="Record Mây's answer"><span class="mic-ring" id="ring"></span><span class="mic-ico" aria-hidden="true">🎤</span><span class="mic-say" id="micSay" aria-live="polite">Nghe cô hỏi…</span></button>`
+              : `<button class="btn green" id="said" disabled>${I.check} Mây trả lời rồi!</button>`}
+            ${aKey ? `<button class="btn round white" id="th" aria-label="Hear the answer">💡</button>` : ""}
+          </div>
+          <div class="talk-progress">${items.map((_, j) => `<i class="${j < k ? "on" : j === k ? "now" : ""}"></i>`).join("")}</div>`;
+        const mb = $("#mb"), mt = $("#mt");
+        const ask = () => it.repeat ? talk("t_repeat", qKey) : talk(qKey);
+        let recording = false;
+        $("#tq").onclick = () => { if (!recording) ask(); };
+        if ($("#th")) $("#th").onclick = () => { if (!recording) { mb.classList.add("show"); talk(aKey); } };
+        if (!(await ask())) return;
+
+        let score = 0, blob = null;
+        if (stream) {
+          for (let tryN = 0; tryN < 2; tryN++) {
+            const r = await micTurn($("#mic"), $("#micSay"), $("#ring"), () => { recording = true; });
+            recording = false;
+            if (!r) return;
+            if (r.spoke) { score = tryN ? 0.5 : 1; blob = r.blob; break; }
+            mb.classList.add("show");
+            $("#micSay").textContent = "Cô chưa nghe thấy…";
+            if (tryN === 0 && !(await talk("t_repeat", aKey || "t_turn"))) return;
+          }
+        } else {
+          const said = $("#said"); said.disabled = false;
+          await new Promise(res => { said.onclick = res; });
+          if (!alive(id)) return;
+          score = 1;
+        }
+        mb.classList.add("show");
+        const ans = { q: it.q, a: it.a, score, url: null };
+        if (blob) { ans.url = URL.createObjectURL(blob); urls.push(ans.url); mt.insertAdjacentHTML("beforeend", ` <button class="play-me" data-u="${ans.url}" aria-label="Play Mây's answer">▶</button>`); }
+        answers.push(ans);
+        if (score) {
+          sfx("good"); addStar(1, mb); restart(mb, "pop"); L.floaters(mb, "e_heart", 3);
+          if (!(await talk(k === 0 ? "t_good" : praise(), ...(aKey && !it.repeat ? [aKey] : [])))) return;
+        } else if (!(await talk("t_together", aKey || "t_turn"))) return;
+        await wait(300);
+        if (!alive(id)) return;
+      }
+      L.save.talks = (L.save.talks || 0) + 1; L.persist();
+      if (opts.onDone) { opts.onDone(answers); return; }
+      finish("teacher");
+      main.innerHTML = `
+        <div class="t-bubble"><b>Goodbye, Mây!</b><span>Mây nói chuyện với cô giỏi lắm!</span></div>
+        ${voiceList(answers)}
+        <div class="talk-end">
+          <button class="btn pink" id="again">${I.again} Nói lại</button>
+          <a class="btn blue" href="${ctx.back}">${I.check} Xong</a>
+        </div>`;
+      $("#again").onclick = () => render(() => teacher(opts));
+      L.floaters(main, "e_glowstar", 6);
+      talk("t_bye");
+    }
+    playRecordings();
+  }
+  /* Mây's recordings: a list of ▶ rows; one click handler per page */
+  const voiceList = answers => answers.some(x => x.url) ? `<div class="my-voice"><h3>Nghe lại giọng của Mây</h3>${answers.filter(x => x.url).map(x => `
+    <button class="voice-row" data-u="${x.url}"><span class="vr-play" aria-hidden="true">▶</span><span><b>${x.q}</b><small>${x.a || ""}</small></span></button>`).join("")}</div>` : "";
+  function playRecordings() {
+    let mine = null;
+    listen(view, "click", e => {
+      const b = e.target.closest("[data-u]");
+      if (!b) return;
+      hush(); if (mine) mine.pause();
+      mine = new Audio(b.dataset.u); mine.play().catch(() => {});
+    });
+    onLeave(() => { if (mine) mine.pause(); });
+  }
+
+  /* ================= LETTERS & SOUNDS quiz (test part): hear the sound, tap the letter ================= */
+  function letterQuiz(opts) {
+    const id = pageId, lts = opts.letters;
+    const rounds = shuffle([...lts, ...lts]).slice(0, Math.max(3, Math.min(4, lts.length * 2)));
+    const log = [];
+    let n = 0;
+    view.innerHTML = `
+      ${head(opts.title[0], opts.title[1])}
+      <div class="find-top">
+        <button class="ear" aria-label="Listen again">${I.sound}</button>
+        <div class="progress" aria-label="Progress">${rounds.map(() => `<i>${I.star}</i>`).join("")}</div>
+      </div>
+      <div id="qz" class="qz"></div>`;
+    const box = $("#qz"), ear = $(".ear");
+    function next() {
+      if (n >= rounds.length) { opts.onDone({ got: log.filter(x => x.ok).length, total: rounds.length, log }); return; }
+      const lt = LETTERS[rounds[n]];
+      const hear = () => say(lt.sound, "q_letter");
+      ear.onclick = hear;
+      box.innerHTML = `<div class="choices letters" data-n="${lts.length}">${shuffle(lts).map(x => `<button class="choice letter-choice" data-l="${x}" style="color:${LETTERS[x].color}" aria-label="Letter ${x}">${x}${LETTERS[x].low}</button>`).join("")}</div>`;
+      let misses = 0;
+      $$(".choice", box).forEach(c => c.onclick = async () => {
+        if (c.disabled) return;
+        if (c.dataset.l === lt.up) {
+          $$(".choice", box).forEach(x => { x.disabled = true; });
+          c.classList.add("right"); sfx("good");
+          log.push({ id: "letter_" + lt.up, ok: misses === 0 });
+          if (!misses) { $$(".progress i")[n].classList.add("got"); addStar(1, c); }
+          await say(lt.up === "S" ? "a_letter" : "a_letter_" + lt.up, praise());
+          if (!alive(id)) return;
+          n++; later(next, 300);
+        } else { misses++; sfx("bad"); restart(c, "wrong"); c.disabled = true; say(encourage(), lt.sound); }
+      });
+      hear();
+    }
+    next();
+  }
+
+  /* ================= TESTS: the school's test calendar, practice and a full test with a report ================= */
+  const EXAMS = L.EXAMS || [];
+  const examOf = id => EXAMS.find(x => x.id === id);
+  /* the test shown on Home: the next one, or the last one until a week after its result */
+  const homeExam = () => EXAMS.find(x => TODAY <= plusDays(x.days[x.days.length - 1].d, 7));
+  const examWeeks = ex => WEEKS.filter(wk => wk.from < ex.upTo);
+  function examCtx(ex) {
+    const wks = examWeeks(ex);
+    const fresh = uniqEn(wks.flatMap(wk => wk.fresh).map(id => W[id]));
+    return { scope: ex.id, exam: ex, back: "#test/" + ex.id, backLabel: "Test", fresh, words: fresh, qa: wks.flatMap(wk => wk.qa) };
+  }
+  const DOW = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
+  const dmy = d => `${+d.slice(8)}/${+d.slice(5, 7)}`;
+  const SKILLS = {
+    vocab:   { en: "Vocabulary", vi: "Từ vựng – nghe từ, chọn hình", icon: "📖" },
+    listen:  { en: "Listening",  vi: "Nghe hiểu câu hỏi, chọn câu trả lời", icon: "👂" },
+    letters: { en: "Letters & sounds", vi: "Chữ cái và âm", icon: "🔤" },
+    speak:   { en: "Speaking",   vi: "Nói – trả lời cô giáo bằng giọng nói", icon: "🗣️" },
+  };
+  const grade = p => p >= 0.85 ? { stars: 3, vi: "Giỏi", cls: "good" } : p >= 0.6 ? { stars: 2, vi: "Khá", cls: "ok" } : { stars: 1, vi: "Cần ôn thêm", cls: "low" };
+  const starRow = n => `<span class="rstars">${[1, 2, 3].map(k => `<i class="${k <= n ? "on" : ""}">${I.star}</i>`).join("")}</span>`;
+
+  function examPage(ex) {
+    const K = L.EXAM_KINDS, base = "#test/" + ex.id;
+    const lastTest = ex.days.filter(d => d.kind !== "result").pop().d;
+    const result = ex.days.find(d => d.kind === "result");
+    const state = TODAY > lastTest ? (result && TODAY < result.d ? `Đã thi xong 🎉 Kết quả dự kiến ngày ${dmy(result.d)}.` : "Đã thi xong 🎉 Mây vẫn có thể ôn lại bài.")
+      : TODAY < ex.days[0].d ? "Sắp thi – mình ôn bài mỗi ngày nhé!" : "Đang trong tuần thi – cố lên Mây!";
+    const wks = examWeeks(ex);
+    const hist = ((L.save.tests || {})[ex.id] || []).slice(-5).reverse();
+    view.innerHTML = `
+      ${head(ex.en, `${ex.vi} · ${ex.cls}`, "#home")}
+      <section class="panel exam-head"><p class="exam-state">${state}</p>
+        <p class="exam-cover">Ôn ${wks.length} tuần học: ${MONTHS.filter(m => wks.some(wk => wk.month === m.id)).map(m => m.vi).join(", ")} · ${ctx.fresh.length} từ</p></section>
+      <a class="full-test" href="${base}/full">
+        <span class="ft-icon" aria-hidden="true">🏅</span>
+        <span class="ft-text"><b>Bài kiểm tra tổng hợp</b><span>Full test · Từ vựng · Nghe · ${letterSet(ex).length ? "Chữ cái · " : ""}Nói – có bảng đánh giá cho bố mẹ</span></span>
+        <span class="tw-go" aria-hidden="true">${I.next}</span>
+      </a>
+      ${hist.length ? `<h2 class="step-title">Kết quả các lần làm bài <small>Results</small></h2>
+      <div class="hist">${hist.map((h, k) => `<button class="hist-row" data-k="${k}"><b>${dmy(h.d)}</b>${Object.keys(SKILLS).filter(s => h.p[s] !== undefined).map(s => `<span title="${SKILLS[s].en}">${SKILLS[s].icon} ${Math.round(h.p[s] * 100)}%</span>`).join("")}<strong>${Math.round(h.all * 100)}%</strong></button>`).join("")}</div>` : ""}
+      <h2 class="step-title">Ôn từng phần <small>Practice</small></h2>
+      <nav class="steps">
+        ${tile(base + "/words", 1, "Words", "Xem lại từ", emojiArt("📖"), L.isDone(ex.id, "words"))}
+        ${tile(base + "/mix", 2, "Mock test", "Thi thử – nghe và chọn", emojiArt("📝"), L.isDone(ex.id, "mix"))}
+        ${tile(base + "/teacher", 3, "Speaking test", "Thi nói với cô giáo", emojiArt("👩‍🏫"), L.isDone(ex.id, "teacher"))}
+      </nav>
+      <h2 class="step-title">Lịch thi <small>Test calendar</small></h2>
+      <div class="exam-cal">${ex.days.map(d => {
+        const dt = new Date(d.d + "T12:00:00"), k = K[d.kind];
+        const when = d.d < TODAY ? "past" : d.d === TODAY ? "today" : "next";
+        return `<div class="exam-day ${d.kind} ${when}"><span class="ed-date"><small>${DOW[dt.getDay()]}</small>${dt.getDate()}/${dt.getMonth() + 1}</span><b>${k.en}</b><span>${k.vi}</span></div>`;
+      }).join("")}</div>`;
+    $$(".hist-row").forEach(b => b.onclick = () => render(() => examReport(ex, hist[+b.dataset.k], false)));
+  }
+  const letterSet = ex => [...new Set(examWeeks(ex).map(wk => wk.letter).filter(x => x && LETTERS[x]))];
+
+  /* the full test: 4 parts in a row, then a report card */
+  function fullTest(ex) {
+    const letters = letterSet(ex);
+    const parts = [
+      { k: "vocab", run: done => quiz("find", { n: 10, title: ["Phần 1 · Vocabulary", "Từ vựng – nghe và chọn hình"], onDone: done }) },
+      { k: "listen", run: done => quiz("qa", { n: 8, title: ["Phần 2 · Listening", "Nghe câu hỏi – chọn câu trả lời"], onDone: done }) },
+      ...(letters.length ? [{ k: "letters", run: done => letterQuiz({ letters, title: ["Phần 3 · Letters", "Nghe âm – chọn chữ cái"], onDone: done }) }] : []),
+      { k: "speak", run: done => teacher({ title: [`Phần ${letters.length ? 4 : 3} · Speaking`, "Cô hỏi – Mây trả lời"], intro: "t_speak", n: 5, keepUrls: true, onDone: done }) },
+    ];
+    const res = { d: TODAY, p: {}, log: [], voice: [] };
+    view.innerHTML = `
+      ${head("Bài kiểm tra tổng hợp", `${ex.en} · ${parts.length} phần · khoảng 10 phút`)}
+      <section class="panel ft-intro">
+        <ol class="ft-parts">${parts.map(p => `<li><span aria-hidden="true">${SKILLS[p.k].icon}</span><b>${SKILLS[p.k].en}</b><small>${SKILLS[p.k].vi}</small></li>`).join("")}</ol>
+        <p class="talk-note">Bố mẹ ngồi cạnh Mây nhé. Phần Nói cần micro. Làm xong sẽ có bảng đánh giá từng kỹ năng và từng chủ đề.</p>
+        <button class="btn green big" id="go">${I.next} Bắt đầu</button>
+      </section>`;
+    $("#go").onclick = async () => { await say("test_start"); step(0); };
+    function step(i) {
+      if (i >= parts.length) {
+        const vals = Object.values(res.p);
+        res.all = vals.reduce((a, b) => a + b, 0) / vals.length;
+        const save = L.save.tests || (L.save.tests = {});
+        (save[ex.id] = save[ex.id] || []).push({ d: res.d, p: res.p, all: res.all, log: res.log });
+        if (save[ex.id].length > 10) save[ex.id].shift();
+        finish("full"); L.persist();
+        render(() => examReport(ex, res, true));
+        return;
+      }
+      const p = parts[i];
+      render(() => p.run(out => {
+        if (p.k === "speak") {
+          res.p.speak = out.length ? out.reduce((a, x) => a + x.score, 0) / out.length : 0;
+          res.voice = out;
+        } else {
+          res.p[p.k] = out.total ? out.got / out.total : 0;
+          out.log.forEach(x => res.log.push({ ...x, part: p.k }));
+        }
+        step(i + 1);
+      }));
+    }
+  }
+
+  /* the report card: each skill, each lesson topic, the words to practise */
+  function examReport(ex, res, fresh) {
+    const wks = examWeeks(ex);
+    const topicOf = wid => wks.find(wk => wk.all.includes(wid) || wk.qa.some(q => q.items && q.items.includes(wid)));
+    const topics = wks.map(wk => {
+      const rows = (res.log || []).filter(x => topicOf(x.id) === wk);
+      return { wk, n: rows.length, ok: rows.filter(x => x.ok).length };
+    }).filter(t => t.n).sort((a, b) => a.ok / a.n - b.ok / b.n);
+    const missed = uniqEn((res.log || []).filter(x => !x.ok && W[x.id]).map(x => W[x.id]));
+    const skills = Object.keys(SKILLS).filter(s => res.p[s] !== undefined);
+    const best = skills.slice().sort((a, b) => res.p[b] - res.p[a])[0], weak = skills.slice().sort((a, b) => res.p[a] - res.p[b])[0];
+    const all = grade(res.all);
+    view.innerHTML = `
+      ${head("Bảng đánh giá", `${ex.en} · làm bài ngày ${dmy(res.d)}`, "#test/" + ex.id)}
+      <section class="panel report-top ${all.cls}">
+        <div class="rt-score"><b>${Math.round(res.all * 100)}%</b>${starRow(all.stars)}<span>${all.vi}</span></div>
+        <p class="rt-comment">Mây làm tốt nhất phần <b>${SKILLS[best].vi.split(" – ")[0]}</b>.${weak !== best && res.p[weak] < 0.85 ? ` Nên ôn thêm phần <b>${SKILLS[weak].vi.split(" – ")[0]}</b>.` : " Tất cả các phần đều tốt!"}</p>
+      </section>
+      <h2 class="step-title">Từng kỹ năng <small>Skills</small></h2>
+      <div class="skill-cards">${skills.map(s => { const lv = grade(res.p[s]); return `
+        <div class="skill-card ${lv.cls}"><span class="sk-icon" aria-hidden="true">${SKILLS[s].icon}</span>
+          <b>${SKILLS[s].en}</b><small>${SKILLS[s].vi}</small>
+          <div class="sk-bar"><i style="width:${Math.round(res.p[s] * 100)}%"></i></div>
+          <span class="sk-val">${Math.round(res.p[s] * 100)}% · ${lv.vi}</span>${starRow(lv.stars)}</div>`; }).join("")}</div>
+      ${skills.includes("speak") ? `<p class="talk-note">Phần Nói được tính theo việc Mây có trả lời bằng giọng nói hay không (trả lời ngay: đủ điểm, sau khi cô nhắc: nửa điểm). Bố mẹ nghe lại bản ghi bên dưới để xem phát âm.</p>` : ""}
+      ${topics.length ? `<h2 class="step-title">Từng chủ đề <small>Topics – chủ đề yếu nhất ở trên</small></h2>
+      <div class="topic-list">${topics.map(t => { const p = t.ok / t.n, lv = grade(p); return `
+        <a class="topic-row ${lv.cls}" href="#w/${t.wk.id}"><img src="${img(t.wk.cover)}" alt=""><span><b>${t.wk.en}</b><small>${t.wk.vi} · ${monthOf(t.wk.month).vi}</small></span><em>${t.ok}/${t.n}</em>${starRow(lv.stars)}</a>`; }).join("")}</div>` : ""}
+      ${missed.length ? `<h2 class="step-title">Từ cần ôn <small>Words to practise – chạm để nghe</small></h2>
+      <div class="rv-pics">${missed.map(w => `<button class="mini" data-w="${w.id}" aria-label="${w.en}"><img src="${img(w.id)}" alt=""><b>${w.en}</b></button>`).join("")}</div>` : ""}
+      ${fresh ? voiceList(res.voice || []) : ""}
+      <div class="talk-end report-end">
+        <a class="btn pink" href="#test/${ex.id}/full">${I.again} Làm lại</a>
+        <a class="btn blue" href="#test/${ex.id}">${I.check} Xong</a>
+      </div>`;
+    $$(".mini[data-w]").forEach(b => b.onclick = () => { restart(b, "boing"); say("w_" + b.dataset.w); });
+    if (fresh) {
+      playRecordings();
+      onLeave(() => (res.voice || []).forEach(x => x.url && URL.revokeObjectURL(x.url)));
+      L.floaters(view, "e_glowstar", 8); sfx("fanfare");
+      later(() => say("test_done"), 400);
+    }
+  }
+
   /* ---------- router ----------
-     #home  #stickers  #care  #review
+     #home  #stickers  #care  #review  #test/<exam>  #test/<exam>/<words|mix|teacher|full>
      #w/<week>  #w/<week>/<activity>   #m/<month>  #m/<month>/<activity>   #play/<game> */
   const ACTS = {
     words: () => words(), find: () => quiz("find"), qa: () => quiz("qa"), mix: () => quiz("mix"), say: sayIt,
     letter, explore, gingerbread, tidy, pack, moon, taphear, bubbles, match3, shadow, memory,
+    teacher: () => ctx.exam ? teacher({ title: ["Speaking test", "Thi nói – cô hỏi, Mây trả lời"], intro: "t_speak", n: 6 }) : teacher(),
     peekaboo: match3, // Peekaboo was replaced by Match 3 (old links)
   };
   const OLD_GAMES = ["taphear", "bubbles", "match3", "peekaboo", "shadow", "memory"];
   function resolve(hash) {
     const [a, b, c] = hash.split("/");
+    if ([a, b, c].some(x => OFF.has(x) || (x === "peekaboo" && OFF.has("match3")))) { ctx = playCtx(); return ["home", home]; } // turned-off games
     if (a === "w") {
       const wk = WEEKS.find(x => x.id === b);
       if (wk && (!c || ACTS[c])) { ctx = weekCtx(wk); return c ? [c, ACTS[c]] : ["week", () => weekPage(wk)]; }
@@ -1956,6 +2378,14 @@
       if (m && (!c || ACTS[c])) { ctx = monthCtx(m); return c ? [c, ACTS[c]] : ["month", () => monthPage(m)]; }
     }
     if (a === "review") { ctx = reviewCtx(); return ["review", () => quiz("mix")]; }
+    if (a === "test") {
+      const ex = examOf(b) || homeExam() || EXAMS[EXAMS.length - 1];
+      if (ex) {
+        ctx = examCtx(ex);
+        if (c === "full") return ["full", () => fullTest(ex)];
+        return c && ["words", "mix", "teacher"].includes(c) ? [c, ACTS[c]] : ["test", () => examPage(ex)];
+      }
+    }
     ctx = playCtx();
     if (a === "play" && OLD_GAMES.includes(b)) return [b, ACTS[b]];
     if (OLD_GAMES.includes(a)) return [a, ACTS[a]]; // links from the old version

@@ -63,8 +63,13 @@ window.LS = (() => {
   let sessionGot = [];
   /* draw a sticker: the first few give one thing for each room, then mostly new ones, sometimes a double */
   const FIRST = ["food", "deco", "wear", "scene", "deco", "food"];
+  /* lesson stickers of the weeks already taught come first: a new lesson brings new stickers */
+  const today = new Date().toISOString().slice(0, 10);
+  const taught = new Set(WEEKS.filter(wk => wk.from <= today).map(wk => wk.id));
   function draw() {
-    const fresh = STICKERS.filter(s => !save.bag[s.id]);
+    const fresh = STICKERS.filter(s => !save.bag[s.id] && (!s.week || taught.has(s.week)));
+    const lesson = fresh.filter(s => s.week);
+    if (save.drawn >= FIRST.length && lesson.length && Math.random() < 0.5) return pick(lesson);
     const kind = FIRST[save.drawn];
     const pool = kind && fresh.some(s => s.kind === kind) ? fresh.filter(s => s.kind === kind)
       : fresh.length && Math.random() < 0.7 ? fresh : STICKERS;
@@ -82,7 +87,16 @@ window.LS = (() => {
   }
   syncStickers(false); persist();
   const count = id => save.bag[id] || 0;
-  const owned = () => STICKERS.filter(s => count(s.id)).length;
+  /* stickers ever collected (food that was eaten still counts as collected) */
+  const owned = () => STICKERS.filter(s => count(s.id) || (save.used && save.used[s.id])).length;
+  /* food is used up when My friend eats it */
+  const isConsumable = id => { const st = stickerOf(id); return !!st && st.kind === "food" && !STARTER.includes(id); };
+  function consume(id) {
+    if (!isConsumable(id) || !count(id)) return count(id);
+    save.bag[id]--; save.used = save.used || {}; save.used[id] = (save.used[id] || 0) + 1;
+    persist(); renderStars();
+    return save.bag[id];
+  }
 
   /* ---------- My friend's needs (0–100): they go down as real time passes ---------- */
   const NEED_MIN = { food: 2.5, rest: 4, fun: 2 }; // minutes for one point
@@ -541,8 +555,9 @@ window.LS = (() => {
     $, $$, wait, shuffle, pick, img, reduced, restart,
     WEEKS, MONTHS, LETTERS, WORDS, W, SUPPLIES, TEXT, I, lineFor, wordKey, slug: LS_.slug, qaLines: LS_.qaLines,
     isDone, markDone,
+    EXAMS: LS_.EXAMS, EXAM_KINDS: LS_.EXAM_KINDS, TEACHER: LS_.TEACHER,
     FOOD: LS_.FOOD, needs, need,
-    STICKERS, STARS_PER_STICKER, STARTER, stickerArt, stickerOf, nextStickerIn, owns, count, owned, save, persist, renderStars,
+    STICKERS, STARS_PER_STICKER, STARTER, stickerArt, stickerOf, nextStickerIn, owns, count, owned, isConsumable, consume, save, persist, renderStars,
     skill, learn, pickWeighted,
     say, hush, praise, encourage, slowLine, sfx, preload, addStar, burst, floaters, celebrate, closeCelebrate, isCelebrating, startSession,
     buddy, buddyHTML, setSvgMood, showGate, mountHeader,
