@@ -9,6 +9,7 @@ need a small local server (e.g. `python3 -m http.server`).
 ## Calendar (one page per week)
 | Month | Week | Topic | New words |
 |---|---|---|---|
+| Hè (trước T8) | Bài 1–12 | Summer flashcards (`english-nemo2`, deduplicated) | ABC A–Z (2 words per letter), colors & weather, under the sea, at the beach, summer food, summer fun, places & transport, summer clothes |
 | 8 | 10 – 14/8 | Camping | camping, tent, campfire, mountains, beach, backpack, camping lamp, flashlight |
 | 8 | 17 – 21/8 | Picnic | picnic, basket, blanket, apple, banana, sandwich, hot dog, ice cream, water, juice, milk |
 | 8 | 24 – 28/8 | Vietnam (2/9) | Vietnam, flag, star, yellow, red, fireworks, bird |
@@ -67,3 +68,17 @@ Outings make it happy but tired and hungry (exercise most), so the child goes ba
 - 3D icons: Microsoft Fluent Emoji (MIT licence), https://github.com/microsoft/fluentui-emoji
 - Bunny/Cat/Bear, pillow, cloud: drawn for this site (js/art.js, js/app.js).
 - Voice: Piper TTS (en_US-lessac-medium). Music: original loop made for this site. Sound effects: generated in the browser.
+
+## Review, report, new games (2026-11-28)
+- **Ôn tập toàn bộ** (`#review`): every word taught so far – flashcards by month, listen & find, ask & answer, big quiz,
+  talk with teacher, games, and **Practise** (`#review/weak`: words not remembered first, then words never practised).
+  `#review/mix` is the old 2-minute quick review.
+- **Đánh giá** (`#report`): every lesson word is Nhớ rõ / Đang nhớ / Học rồi nhưng chưa nhớ / Mới xem qua / Chưa luyện
+  (from `save.stat`: right/wrong counts, last 5 answers, flashcard views – see `wordState` in core.js), by month, by lesson,
+  word lists (tap to hear), test history.
+- **Copy the cards** (`copy` game, every week/month/review and the play corner): drag the pictures so the row matches the
+  example, 2 → 6 cards; tap a card to hear it; tap-card-then-place also works.
+- **Supermarket aisles** (`SHOP` in lessons.js): fruit, food & drinks, clothes, toys, school things, beach shop – each a
+  different shopping list ("I need a kite.").
+- **Talk with teacher**: the 🎤 is ready at once, works on iPhone/iPad (audio session switches to play-and-record),
+  shows the seconds, plays Mây's voice back, and explains what to do when the microphone is blocked.

@@ -64,7 +64,8 @@
   const finish = act => L.markDone(ctx.scope, act);
   const STEPS = ["words", "find", "qa"];
   const starsHTML = scope => `<span class="wstars" aria-label="Stars">${STEPS.map(s => `<i class="${L.isDone(scope, s) ? "on" : ""}">${I.star}</i>`).join("")}</span>`;
-  const TINT = { camp: "#c7f0b5", picnic: "#ffe0b8", vietnam: "#ffd2cc", school: "#ffe28a", moon: "#ddd6ff", face: "#ffd6e5", family: "#c9e8ff", halloween: "#ffd7a8", shapes: "#d4f1ff" };
+  const TINT = { camp: "#c7f0b5", picnic: "#ffe0b8", vietnam: "#ffd2cc", school: "#ffe28a", moon: "#ddd6ff", face: "#ffd6e5", family: "#c9e8ff", halloween: "#ffd7a8", shapes: "#d4f1ff",
+    abc: "#fde2ff", color: "#fff1c4", sea: "#cdeffd", beach: "#ffeec2", summer: "#ffe0cc", places: "#d9f7d0", clothes: "#f0e0ff" };
 
   let cleaners = [];
   const onLeave = fn => cleaners.push(fn);
@@ -95,7 +96,7 @@
   const weekCard = (wk, now) => `
     <a class="wcard ${now ? "now" : ""}" href="#w/${wk.id}" style="--tint:${TINT[wk.theme]}">
       ${now ? `<span class="wcard-now">Tuần này</span>` : ""}
-      <span class="wcard-n">Tuần ${wk.n}</span>
+      <span class="wcard-n">${wk.pre ? "Bài" : "Tuần"} ${wk.n}</span>
       <span class="wcard-pic"><img src="${img(wk.cover)}" alt=""></span>
       <b>${wk.en}</b><span class="wcard-vi">${wk.vi}</span>
       <span class="wcard-date">${wk.dates}</span>
@@ -105,6 +106,7 @@
     { r: "care",          en: "My friend",     vi: "Chăm sóc bạn nhỏ", im: "e_teddy",    tint: "#ffd6e5" },
     { r: "stickers",      en: "Stickers",      vi: "Sổ sticker",       im: "e_star",     tint: "#fff0b3" },
     { r: "play/bubbles",  en: "Bubble shooter", vi: "Bắn bóng",        im: "e_bubbles",  tint: "#c9e8ff" },
+    { r: "play/copy",     en: "Copy the cards", vi: "Kéo thẻ giống mẫu", im: "e_sparkles", tint: "#ffe28a" },
     { r: "play/memory",   en: "Find the same", vi: "Lật thẻ",          im: "e_gift",     tint: "#c7f0b5" },
     { r: "play/match3",   en: "Match 3",       vi: "Xếp 3 hình",       im: "e_party",    tint: "#ffd0dd" },
     { r: "play/shadow",   en: "Shadow match",  vi: "Tìm cái bóng",     im: "e_sparkles", tint: "#e3d7ff" },
@@ -139,9 +141,17 @@
           <span class="tw-text"><b>${now.en}</b><span>${now.vi}</span>${starsHTML(now.id)}</span>
           <span class="tw-go" aria-hidden="true">${I.next}</span>
         </a>
-        <a class="review-card" href="#review">
+        <a class="review-card" href="#review/mix">
           <span class="rv-icon" aria-hidden="true">${I.again}</span>
-          <b>Ôn bài</b><span>Review · 2 phút</span>
+          <b>Ôn nhanh</b><span>Review · 2 phút</span>
+        </a>
+        <a class="review-card all-card" href="#review">
+          <span class="rv-icon" aria-hidden="true">📚</span>
+          <b>Ôn tập toàn bộ</b><span>Tất cả từ đã học</span>
+        </a>
+        <a class="review-card report-card" href="#report">
+          <span class="rv-icon" aria-hidden="true">📊</span>
+          <b>Đánh giá</b><span>Mây nhớ được gì?</span>
         </a>
         ${homeExam() ? `<a class="review-card exam-card" href="#test/${homeExam().id}">
           <span class="rv-icon" aria-hidden="true">📝</span>
@@ -190,6 +200,7 @@
   const emojiArt = e => `<span class="emoji-art" aria-hidden="true">${e}</span>`;
   const gameDoors = (base, pics) => [
     { r: base + "/bubbles",  en: "Bubble shooter", vi: "Bắn bóng",     im: "e_bubbles", tint: "#c9e8ff" },
+    { r: base + "/copy",     en: "Copy the cards", vi: "Kéo thẻ giống mẫu", im: pics[3] || pics[0], tint: "#ffe28a" },
     { r: base + "/memory",   en: "Find the same", vi: "Lật thẻ",       im: pics[1],     tint: "#c7f0b5" },
     { r: base + "/shadow",   en: "Shadow match",  vi: "Tìm cái bóng",  im: pics[2],     tint: "#e3d7ff" },
     { r: base + "/match3",   en: "Match 3",       vi: "Xếp 3 hình",    im: "e_party",   tint: "#ffd0dd" },
@@ -203,7 +214,7 @@
     const m = monthOf(wk.month);
     const pics = [0, 1, 2].map(i => wk.fresh[i] || wk.cover);
     view.innerHTML = `
-      ${head(wk.en, `${m.vi} · Tuần ${wk.n} · ${wk.dates}`, "#home")}
+      ${head(wk.en, `${m.vi} · ${wk.pre ? "Bài" : "Tuần"} ${wk.n}${wk.pre ? "" : " · " + wk.dates}`, "#home")}
       <section class="week-hero" style="--tint:${TINT[wk.theme]}">
         <div class="wh-pics">${wk.fresh.slice(0, 8).map(id => `<button class="wh-pic" data-id="${id}" aria-label="${W[id].en}"><img src="${img(id)}" alt=""></button>`).join("")}</div>
         <p class="wh-vi"><b>${wk.vi}</b> · ${wk.fresh.length} từ mới${wk.review.length ? ` · ${wk.review.length} từ ôn tập` : ""} ${starsHTML(wk.id)}</p>
@@ -253,6 +264,131 @@
       <nav class="doors">${gameDoors(base.slice(1), pics)}</nav>`;
   }
 
+  /* ================= REVIEW EVERYTHING: all the words taught so far ================= */
+  const STATES = {
+    known:    { en: "Remembered", vi: "Nhớ rõ",              icon: "🌟", color: "#5dbb63" },
+    learning: { en: "Learning",   vi: "Đang nhớ",            icon: "🌱", color: "#ffc53d" },
+    weak:     { en: "Not yet",    vi: "Học rồi nhưng chưa nhớ", icon: "🔁", color: "#ff7a6b" },
+    seen:     { en: "Seen",       vi: "Mới xem qua",         icon: "👀", color: "#7cc6f2" },
+    new:      { en: "Not practised", vi: "Chưa luyện",       icon: "⚪", color: "#d9d2c5" },
+    later:    { en: "Not taught yet", vi: "Chưa học ở lớp",  icon: "🔒", color: "#eee8de" },
+  };
+  const ORDER = ["known", "learning", "weak", "seen", "new", "later"];
+  /* every word of the lessons (pictures for "How many" are left out), with its state */
+  function allWords() {
+    const seen = new Set(), out = [];
+    WEEKS.forEach(wk => wk.fresh.forEach(id => {
+      const w = W[id];
+      if (!w || w.noQuiz || seen.has(w.en.toLowerCase())) return;
+      seen.add(w.en.toLowerCase());
+      out.push({ w, wk, state: wk.from > TODAY ? "later" : L.wordState(id) });
+    }));
+    return out;
+  }
+  const weakWords = () => allWords().filter(x => x.state === "weak").map(x => x.w);
+  const toPractise = () => {
+    const all = allWords();
+    return [...all.filter(x => x.state === "weak"), ...shuffle(all.filter(x => x.state === "new" || x.state === "seen"))].map(x => x.w);
+  };
+  function reviewAllCtx() {
+    const c = reviewCtx();
+    const taughtWks = WEEKS.filter(wk => wk.from <= TODAY);
+    c.groups = MONTHS.map(m => ({ en: m.en, vi: m.vi, ids: uniqEn(taughtWks.filter(wk => wk.month === m.id).flatMap(wk => wk.fresh).map(id => W[id]).filter(w => !w.noQuiz)).map(w => w.id) })).filter(g => g.ids.length);
+    const weak = weakWords();
+    if (weak.length) c.groups.push({ en: "Not yet", vi: "Từ chưa nhớ", ids: weak.map(w => w.id), rv: true });
+    c.back = "#review"; c.backLabel = "Review";
+    return c;
+  }
+  /* practise: the words not remembered first, then the ones never practised */
+  function weakCtx() {
+    const c = reviewAllCtx();
+    let list = toPractise().slice(0, 12);
+    if (list.length < 4) list = uniqEn([...list, ...shuffle(c.fresh)]).slice(0, 8);
+    return { ...c, scope: "weak", fresh: list, words: list, groups: null };
+  }
+  const countBy = rows => Object.fromEntries(ORDER.map(k => [k, rows.filter(r => r.state === k).length]));
+  const stackBar = (cnt, total) => `<div class="stack" role="img" aria-label="${ORDER.filter(k => cnt[k]).map(k => `${STATES[k].vi}: ${cnt[k]}`).join(", ")}">${ORDER.filter(k => cnt[k]).map(k => `<i style="width:${(cnt[k] / total) * 100}%;background:${STATES[k].color}" title="${STATES[k].vi}: ${cnt[k]}"></i>`).join("")}</div>`;
+
+  function reviewPage() {
+    const rows = allWords().filter(r => r.state !== "later"), cnt = countBy(rows);
+    const nWeak = cnt.weak + cnt.new + cnt.seen;
+    const pics = shuffle(ctx.fresh).map(w => w.id);
+    view.innerHTML = `
+      ${head("Ôn tập toàn bộ", `Review everything · ${rows.length} từ đã học`, "#home")}
+      <section class="panel rv-sum">
+        ${stackBar(cnt, rows.length || 1)}
+        <div class="rv-legend">${ORDER.filter(k => cnt[k]).map(k => `<span><i style="background:${STATES[k].color}"></i>${STATES[k].vi} <b>${cnt[k]}</b></span>`).join("")}</div>
+        <a class="btn blue" href="#report">📊 Xem bảng đánh giá</a>
+      </section>
+      <h2 class="step-title">Ôn từng bước <small>Step by step</small></h2>
+      <nav class="steps">
+        ${tile("#review/words", 1, "All words", "Xem lại tất cả từ – theo tháng", emojiArt("📖"), L.isDone("review", "words"))}
+        ${tile("#review/find", 2, "Listen & find", "Nghe và chọn hình", emojiArt("👂"), L.isDone("review", "find"))}
+        ${tile("#review/qa", 3, "Ask & answer", "Nghe câu hỏi, chọn câu trả lời", emojiArt("💬"), L.isDone("review", "qa"))}
+        ${tile("#review/mix", 4, "Big quiz", "Đố vui tất cả các bài", emojiArt("🏆"), L.isDone("review", "mix"))}
+        ${tile("#review/teacher", 5, "Talk with teacher", "Nói chuyện với cô giáo", emojiArt("👩‍🏫"), L.isDone("review", "teacher"))}
+        ${nWeak ? tile("#review/weak", 0, "Practise", `Luyện ${Math.min(12, nWeak)} từ chưa nhớ / chưa luyện`, emojiArt("🎯"), false, "extra") : ""}
+      </nav>
+      <h2 class="step-title">Trò chơi ôn tập <small>Games</small></h2>
+      <nav class="doors">${gameDoors("review", pics)}</nav>`;
+  }
+
+  /* ================= REPORT: what Mây knows, word by word ================= */
+  function report() {
+    const rows = allWords(), taught = rows.filter(r => r.state !== "later"), cnt = countBy(rows);
+    const pct = k => taught.length ? Math.round((cnt[k] / taught.length) * 100) : 0;
+    const known = pct("known"), sure = pct("known") + pct("learning");
+    const tests = Object.entries(L.save.tests || {}).flatMap(([ex, list]) => list.map(t => ({ ...t, ex }))).sort((a, b) => a.d < b.d ? 1 : -1).slice(0, 5);
+    const comment = !taught.length ? "Mây chưa bắt đầu học."
+      : cnt.new + cnt.seen > taught.length / 2 ? `Mây mới luyện ${taught.length - cnt.new - cnt.seen}/${taught.length} từ. Mỗi ngày ôn 2 phút để biết thêm nhé!`
+      : known >= 70 ? "Mây nhớ rất tốt! Tiếp tục ôn đều để không quên nhé."
+      : cnt.weak ? `Mây đang tiến bộ. Có ${cnt.weak} từ học rồi nhưng chưa nhớ – bấm "Luyện ngay" để ôn.` : "Mây đang tiến bộ đều!";
+    const monthRows = MONTHS.map(m => {
+      const r = rows.filter(x => x.wk.month === m.id);
+      return r.length ? `<div class="rp-row"><span class="rp-name"><img src="${img(m.art)}" alt=""><b>${m.vi}</b><small>${m.en} · ${r.length} từ</small></span>${stackBar(countBy(r), r.length)}<em>${Math.round(r.filter(x => x.state === "known").length / r.length * 100)}%</em></div>` : "";
+    }).join("");
+    const topicRows = WEEKS.map(wk => {
+      const r = rows.filter(x => x.wk === wk);
+      if (!r.length) return "";
+      const k = r.filter(x => x.state === "known").length, wkn = r.filter(x => x.state === "weak").length;
+      return `<a class="rp-topic" href="#w/${wk.id}"><img src="${img(wk.cover)}" alt=""><span><b>${wk.en}</b><small>${wk.vi} · ${monthOf(wk.month).vi}</small></span>${stackBar(countBy(r), r.length)}<em>${k}/${r.length}${wkn ? ` · <span class="rp-weak">${wkn} chưa nhớ</span>` : ""}</em></a>`;
+    }).join("");
+    const lists = ORDER.filter(k => cnt[k]).map(k => `
+      <details class="rp-list" ${k === "weak" ? "open" : ""}>
+        <summary><span class="dot" style="background:${STATES[k].color}"></span>${STATES[k].icon} ${STATES[k].vi} <small>${STATES[k].en}</small><b>${cnt[k]}</b></summary>
+        <div class="rv-pics">${rows.filter(r => r.state === k).map(r => `<button class="mini" data-w="${r.w.id}" aria-label="${r.w.en}"><img src="${img(r.w.id)}" alt=""><b>${r.w.en}</b></button>`).join("")}</div>
+      </details>`).join("");
+    view.innerHTML = `
+      ${head("Bảng đánh giá", "Report · Mây đã học được gì?", "#home")}
+      <section class="panel report-top ${known >= 70 ? "good" : sure >= 50 ? "ok" : "low"}">
+        <div class="rt-score"><b>${known}%</b><span>từ đã nhớ rõ</span></div>
+        <p class="rt-comment">${comment}</p>
+      </section>
+      <div class="rp-tiles">
+        ${ORDER.filter(k => k !== "later" || cnt.later).map(k => `<div class="rp-tile" style="--c:${STATES[k].color}"><span>${STATES[k].icon}</span><b>${cnt[k]}</b><small>${STATES[k].vi}</small></div>`).join("")}
+      </div>
+      <div class="rp-tiles small">
+        <div class="rp-tile"><span>⭐</span><b>${L.save.stars}</b><small>Sao</small></div>
+        <div class="rp-tile"><span>🎁</span><b>${L.owned()}</b><small>Sticker</small></div>
+        <div class="rp-tile"><span>🗣️</span><b>${L.save.spoken || 0}</b><small>Câu đã nói với cô</small></div>
+        <div class="rp-tile"><span>📝</span><b>${tests.length}</b><small>Bài kiểm tra</small></div>
+      </div>
+      <div class="talk-end">
+        ${cnt.weak + cnt.new + cnt.seen ? `<a class="btn pink" href="#review/weak">🎯 Luyện ngay <small>từ chưa nhớ</small></a>` : ""}
+        <a class="btn blue" href="#review">${I.again} Ôn tập toàn bộ</a>
+      </div>
+      <h2 class="step-title">Theo tháng <small>By month</small></h2>
+      <div class="panel rp-rows">${monthRows}</div>
+      <h2 class="step-title">Theo bài học <small>By lesson – chạm để mở bài</small></h2>
+      <div class="rp-topics">${topicRows}</div>
+      <h2 class="step-title">Từng từ <small>Word by word – chạm để nghe</small></h2>
+      ${lists}
+      ${tests.length ? `<h2 class="step-title">Bài kiểm tra <small>Tests</small></h2>
+      <div class="hist">${tests.map(t => `<a class="hist-row" href="#test/${t.ex}"><b>${dmy(t.d)}</b>${Object.keys(SKILLS).filter(s => t.p[s] !== undefined).map(s => `<span title="${SKILLS[s].en}">${SKILLS[s].icon} ${Math.round(t.p[s] * 100)}%</span>`).join("")}<strong>${Math.round(t.all * 100)}%</strong></a>`).join("")}</div>` : ""}
+      <p class="talk-note rp-note">Cách tính: <b>Nhớ rõ</b> = trả lời đúng ngay từ lần đầu ít nhất 3 lần và 3 lần gần nhất đều đúng. <b>Học rồi nhưng chưa nhớ</b> = trả lời sai nhiều hơn đúng, hoặc lần gần nhất còn sai. <b>Mới xem qua</b> = đã xem thẻ nhưng chưa làm câu đố. <b>Chưa luyện</b> = từ đã học ở lớp nhưng Mây chưa luyện trong app.</p>`;
+    $$(".mini[data-w]").forEach(b => b.onclick = () => { restart(b, "boing"); say("w_" + b.dataset.w); });
+  }
+
   /* ---------- sticker book ---------- */
   const SHELVES = [
     { kinds: ["food"], en: "Food", vi: "Đồ ăn" },
@@ -296,12 +432,13 @@
   /* ================= STEP 1: NEW WORDS (flashcards, grouped by school day) ================= */
   function words(state) {
     const groups = ctx.wk
-      ? ctx.wk.days.map(d => ({ en: d.review ? "Review " + d.d : "Day " + d.d, vi: d.review ? "Ôn tập" : "Ngày học", ids: d.words, rv: d.review }))
+      ? ctx.wk.days.map(d => ({ en: d.label || (d.review ? "Review " + d.d : "Day " + d.d), vi: d.review ? "Ôn tập" : ctx.wk.pre ? "Nhóm từ" : "Ngày học", ids: d.words, rv: d.review }))
+      : ctx.groups ? ctx.groups
       : [];
-    state = state || { g: -1, i: 0, seen: new Set() };
+    state = state || { g: ctx.groups ? 0 : -1, i: 0, seen: new Set() };
     const list = (state.g < 0 ? ctx.fresh.map(w => w.id) : groups[state.g].ids).map(id => W[id]);
     const w = list[state.i];
-    state.seen.add(w.id);
+    state.seen.add(w.id); L.seen(w.id);
     view.innerHTML = `
       ${head("New words", "Từ mới – chạm vào thẻ để nghe")}
       ${groups.length > 1 ? `<div class="chips" role="group" aria-label="School days">
@@ -317,7 +454,7 @@
         </button>
         <button class="btn round white next" aria-label="Next word">${I.next}</button>
       </div>
-      <div class="dots" aria-hidden="true">${list.map((x, k) => `<i class="${k === state.i ? "on" : state.seen.has(x.id) ? "seen" : ""}"></i>`).join("")}</div>`;
+      ${list.length > 24 ? `<p class="dots-n">${state.i + 1} / ${list.length}</p>` : `<div class="dots" aria-hidden="true">${list.map((x, k) => `<i class="${k === state.i ? "on" : state.seen.has(x.id) ? "seen" : ""}"></i>`).join("")}</div>`}`;
     const card = $(".card");
     const go = d => { state.i = (state.i + d + list.length) % list.length; sfx("flip"); render(() => words(state)); say("w_" + list[state.i].id); };
     card.onclick = () => { restart(card, "pop"); say("w_" + w.id); };
@@ -330,7 +467,7 @@
     listen(document, "keydown", e => { if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1); });
     // every new word seen → the step is done
     // (a quick tap to the next card cancels the timer; the next render schedules it again)
-    if (!state.cheered && ctx.fresh.every(x => state.seen.has(x.id))) {
+    if (!state.cheered && (ctx.groups ? list : ctx.fresh).every(x => state.seen.has(x.id))) {
       if (state.first === undefined) state.first = !L.isDone(ctx.scope, "words");
       finish("words");
       if (!state.first) state.cheered = true;
@@ -370,7 +507,7 @@
     const id = pageId, N = opts.n || 8, pool = quizWords(), log = [];
     const rounds = buildRounds(mode, N);
     let n = 0, got = 0, streak = 0, lastMiss = false, prev = null;
-    const [en, vi] = opts.title ? opts.title : ctx.scope === "review" ? ["Review", "Ôn bài – nghe và chọn"] : ctx.exam && mode === "mix" ? ["Mock test", "Thi thử – nghe và chọn"] : TITLES[mode];
+    const [en, vi] = opts.title ? opts.title : ctx.scope === "review" && mode === "mix" ? ["Review", "Ôn bài – nghe và chọn"] : ctx.exam && mode === "mix" ? ["Mock test", "Thi thử – nghe và chọn"] : TITLES[mode];
     view.innerHTML = `
       ${head(en, vi)}
       <div class="find-top">
@@ -1235,6 +1372,106 @@
     deal(true);
   }
 
+  /* ================= COPY THE CARDS: drag pictures so the row looks like the example (2 → 6 cards) =================
+     Tap any card to hear it. Drag a card from the box below onto an empty place; tapping a card, then a place, works too. */
+  function copyCards() {
+    const id = pageId, LEVELS = [2, 3, 4, 5, 6];
+    let pool = uniqEn(quizWords());
+    if (pool.length < 9) pool = uniqEn([...pool, ...shuffle(reviewCtx().words.filter(w => !w.noQuiz))]).slice(0, Math.max(9, pool.length));
+    let level = 0;
+    view.innerHTML = `
+      ${head("Copy the cards", "Kéo thẻ cho giống hàng thẻ mẫu")}
+      <div class="round-dots" id="rd">${LEVELS.map(() => "<i></i>").join("")}</div>
+      <div class="cp" id="cp"></div>`;
+    const box = $("#cp");
+    const card = (w, cls, extra = "") => `<button class="cp-card ${cls}" data-id="${w.id}" style="--edge:${w.edge}" aria-label="${w.en}" ${extra}><img src="${img(w.id)}" alt="" draggable="false"></button>`;
+    function deal(first) {
+      const n = LEVELS[level];
+      const target = shuffle(pool).slice(0, n);
+      // sometimes the same picture twice in the example (from level 4)
+      if (n >= 4 && Math.random() < 0.4) target[n - 1] = target[0];
+      const extra = shuffle(pool.filter(w => !target.some(t => sameAs(t, w)))).slice(0, Math.min(3, Math.ceil(n / 2)));
+      const deck = shuffle([...target, ...extra]);
+      box.dataset.n = n;
+      box.innerHTML = `
+        <p class="cp-label">👀 Mẫu <small>Look</small></p>
+        <div class="cp-row cp-target">${target.map(w => card(w, "show")).join("")}</div>
+        <p class="cp-label">👇 Kéo thẻ vào đây <small>Make the same</small></p>
+        <div class="cp-row cp-slots">${target.map((w, i) => `<div class="cp-slot" data-i="${i}" data-want="${w.id}"></div>`).join("")}</div>
+        <div class="cp-deck">${deck.map(w => card(w, "pick")).join("")}</div>`;
+      let picked = null, misses = 0, placed = 0, busy = false;
+      $$(".cp-card.show", box).forEach(c => c.onclick = () => { restart(c, "boing"); say("w_" + c.dataset.id); });
+      const slots = $$(".cp-slot", box);
+      const select = c => { $$(".cp-card.picked", box).forEach(x => x.classList.remove("picked")); picked = c; if (c) c.classList.add("picked"); };
+      async function drop(c, slot) {
+        if (busy || !slot || slot.classList.contains("full")) return false;
+        const w = W[c.dataset.id], want = W[slot.dataset.want];
+        if (sameAs(w, want)) {
+          slot.classList.add("full"); slot.innerHTML = `<img src="${img(w.id)}" alt="">`; slot.style.setProperty("--edge", w.edge);
+          c.classList.add("used"); c.disabled = true; select(null); placed++;
+          $$(".cp-card.hint", box).forEach(x => x.classList.remove("hint"));
+          sfx("good"); restart(slot, "pop"); L.learn(w.id, true);
+          if (placed === slots.length) {
+            busy = true;
+            $$("#rd i")[level].classList.add("on"); addStar(1, slot);
+            await say("w_" + w.id, praise());
+            if (!alive(id)) return true;
+            level++;
+            if (level >= LEVELS.length) { finish("copy"); addStar(1); celebrate({ again: () => render(copyCards) }); }
+            else { say("copy_more"); later(() => deal(false), 500); }
+          } else say("w_" + w.id);
+          return true;
+        }
+        misses++; sfx("bad"); restart(slot, "wrong"); select(null);
+        if (misses >= 2) { // show which card goes into the first empty place
+          const free = slots.find(s => !s.classList.contains("full"));
+          const ok = free && $$(".cp-card.pick:not(.used)", box).find(x => sameAs(W[x.dataset.id], W[free.dataset.want]));
+          if (ok) ok.classList.add("hint");
+        }
+        say(encourage());
+        return false;
+      }
+      slots.forEach(s => s.onclick = () => { if (picked) drop(picked, s); });
+      /* dragging: a copy of the picture follows the finger; a short tap = choose + hear */
+      $$(".cp-card.pick", box).forEach(c => {
+        c.addEventListener("pointerdown", e => {
+          if (c.disabled || busy) return;
+          e.preventDefault();
+          const r = c.getBoundingClientRect(), sx = e.clientX, sy = e.clientY;
+          let ghost = null, moved = false;
+          const move = ev => {
+            const dx = ev.clientX - sx, dy = ev.clientY - sy;
+            if (!moved && Math.hypot(dx, dy) < 8) return;
+            if (!moved) {
+              moved = true; c.classList.add("lifted");
+              ghost = c.cloneNode(true); ghost.classList.add("cp-ghost");
+              Object.assign(ghost.style, { width: r.width + "px", height: r.height + "px", left: r.left + "px", top: r.top + "px" });
+              document.body.appendChild(ghost);
+            }
+            ghost.style.transform = `translate(${dx}px, ${dy}px) scale(1.08)`;
+            const over = document.elementFromPoint(ev.clientX, ev.clientY);
+            slots.forEach(s => s.classList.toggle("over", !!over && s.contains(over)));
+          };
+          const up = async ev => {
+            removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", up);
+            slots.forEach(s => s.classList.remove("over"));
+            if (!moved) { select(c); restart(c, "boing"); say("w_" + c.dataset.id); return; }
+            if (ghost) ghost.style.visibility = "hidden";
+            const under = ev.type === "pointerup" ? document.elementFromPoint(ev.clientX, ev.clientY) : null;
+            if (ghost) ghost.remove();
+            c.classList.remove("lifted");
+            const slot = under && under.closest(".cp-slot");
+            if (slot && box.contains(slot)) await drop(c, slot);
+          };
+          addEventListener("pointermove", move); addEventListener("pointerup", up); addEventListener("pointercancel", up);
+          onLeave(() => { removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); $$(".cp-ghost").forEach(g => g.remove()); });
+        });
+      });
+      if (first) say("copy_cards");
+    }
+    deal(true);
+  }
+
   /* ================= SCHOOL THINGS: pack my bag ================= */
   function pack() {
     const id = pageId;
@@ -1654,43 +1891,65 @@
       step();
     }
 
-    // Supermarket: the friend says what it needs ("I need a banana."), Mây finds it on the shelf
+    // Supermarket: first Mây chooses an aisle (fruit, food, clothes, toys, school things, beach shop),
+    // then the friend says what it needs ("I need a kite."), Mây finds it on the shelf
+    const SI = id => L.shopItem(id);
+    const onSale = sh => sh.items.map(SI).filter(it => it && (!it.word || isTaught(it.id)));
     function marketTrip(tok) {
-      const sold = L.FOOD.filter(isTaught);
-      const shelf = shuffle(sold.length >= 6 ? sold : L.FOOD).slice(0, 8);
-      const list = shuffle(weakFirst(shelf).slice(0, 4));
-      tok.total = list.length;
-      oscene.innerHTML = `<img class="o-cart" id="oCart" src="${img("f_cart")}" alt=""><div class="o-shelf">${shelf.map(f => `<button class="o-food" data-id="${f}" aria-label="${W[f].en}"><img src="${img(f)}" alt=""></button>`).join("")}</div>`;
+      const aisles = L.SHOP.filter(sh => onSale(sh).length >= 4);
+      tok.total = 0;
+      oscene.innerHTML = `<div class="o-aisles">${aisles.map(sh => `<button class="o-aisle" data-a="${sh.id}"><img src="${img(SI(sh.art).art)}" alt=""><b>${sh.en}</b><small>${sh.vi}</small></button>`).join("")}</div>`;
+      oTray(tok, `<p class="o-pick">🛒 Mây muốn đi quầy nào?</p>`);
+      replayQ = () => say("shop_pick");
+      $$(".o-aisle", oscene).forEach(b => b.onclick = () => { if (!live(tok)) return; hush(); sfx("pop"); restart(b, "pressed"); shop(tok, L.SHOP.find(x => x.id === b.dataset.a)); });
+      say("shop_pick");
+    }
+    function shop(tok, aisle) {
+      let sold = onSale(aisle);
+      // a small aisle borrows a few things from the others, so the shelf is never too easy
+      if (sold.length < 6) sold = sold.concat(shuffle(L.SHOP.filter(x => x !== aisle).flatMap(onSale)).filter(it => !sold.some(s => s.en === it.en)).slice(0, 6 - sold.length));
+      const mine = sold.filter(it => aisle.items.includes(it.id));
+      const want = Math.min(mine.length, mine.length >= 8 ? 5 : 4);
+      const list = shuffle(shuffle(mine).sort((x, y) => L.skill(x.id) - L.skill(y.id)).slice(0, want));
+      const rest = [];
+      shuffle(sold.filter(it => !list.includes(it))).forEach(it => { if (rest.length < 8 - list.length && !list.some(x => x.en === it.en) && !rest.some(x => x.en === it.en)) rest.push(it); });
+      const shelf = shuffle([...list, ...rest]);
+      tok.total = list.length; tok.n = 0;
+      oscene.innerHTML = `<img class="o-cart" id="oCart" src="${img("f_cart")}" alt=""><div class="o-shelf">${shelf.map(it => `<button class="o-food" data-id="${it.id}" aria-label="${it.en}"><img src="${img(it.art)}" alt=""></button>`).join("")}</div>`;
       const cart = $("#oCart");
-      const listHTML = () => `<div class="o-list">${list.map((f, i) => i < tok.n
-        ? `<span class="o-item got"><img src="${img(f)}" alt=""><b>${W[f].en}</b></span>`
+      const listHTML = () => `<div class="o-list">${list.map((it, i) => i < tok.n
+        ? `<span class="o-item got"><img src="${img(it.art)}" alt=""><b>${it.en}</b></span>`
         : `<button class="o-item ${i === tok.n ? "now" : ""}" ${i === tok.n ? 'id="oNow"' : "disabled"}><span class="q">?</span><b>${i === tok.n ? "I need…" : ""}</b></button>`).join("")}</div>`;
       let misses = 0, locked = false;
       const step = () => {
-        const f = list[tok.n]; misses = 0; locked = false;
+        const it = list[tok.n]; misses = 0; locked = false;
         oTray(tok, listHTML());
-        replayQ = () => say("need_" + f);
+        replayQ = () => say("need_" + it.id);
         const now = $("#oNow"); if (now) now.onclick = replayQ;
         fmood("think", 1400);
-        tok.n ? replayQ() : say("shop_list", "need_" + f);
+        tok.n ? replayQ() : say("aisle_" + aisle.id, "shop_list", "need_" + it.id);
       };
       $$(".o-food", oscene).forEach(b => b.onclick = async () => {
         if (locked || !live(tok) || b.classList.contains("taken")) return;
-        const f = list[tok.n];
-        if (b.dataset.id === f) {
+        const it = list[tok.n];
+        if (b.dataset.id === it.id) {
           locked = true; b.classList.remove("hint"); b.classList.add("taken");
-          oRight(tok, b, f, misses);
-          sfx("whoosh"); await fly(b, cart, 0.55, 0.35, img(f));
+          oRight(tok, b, it.id, misses);
+          sfx("whoosh"); await fly(b, cart, 0.55, 0.35, img(it.art));
           if (!live(tok)) return;
           restart(cart, "boing"); fmood("happy", 1400);
           const last = tok.n >= tok.total;
           oTray(tok, listHTML());
-          await say("w_" + f, "s_yes_please");
-          if (live(tok)) { if (last) { fmood("eat", 1500); sfx("munch"); await say("yummy"); if (live(tok)) oDone(tok); } else step(); }
+          await say("w_" + it.id, "s_yes_please");
+          if (!live(tok)) return;
+          if (!last) { step(); return; }
+          if (aisle.id === "fruit" || aisle.id === "food") { fmood("eat", 1500); sfx("munch"); await say("yummy"); }
+          else { fmood("dance", 1500); await say(praise()); }
+          if (live(tok)) oDone(tok);
         } else {
           misses++; sfx("bad"); restart(b, "wiggle"); restart(fw, "wiggle"); fmood("think", 1500);
-          if (misses >= 2) { const ok = $$(".o-food", oscene).find(x => x.dataset.id === f); if (ok) ok.classList.add("hint"); }
-          await say("w_" + b.dataset.id, "s_no_thank_you", "need_" + f);
+          if (misses >= 2) { const ok = $$(".o-food", oscene).find(x => x.dataset.id === it.id); if (ok) ok.classList.add("hint"); }
+          await say("w_" + b.dataset.id, "s_no_thank_you", "need_" + it.id);
         }
       });
       step();
@@ -1974,39 +2233,77 @@
       <path d="M86 40l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6-4.5-4 6-1z" fill="#ffc53d" stroke="#3a2a1f" stroke-width="1.6"/>
     </svg>`;
 
-  /* microphone: one stream per page, closed when leaving (the browser's mic light goes off) */
-  function openMic() {
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) return Promise.resolve(null);
-    return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).catch(() => null);
+  /* microphone: one stream per page, closed when leaving (the browser's mic light goes off).
+     Returns { stream } or { err: "nomic" | "denied" | "busy" } so the page can tell the parent what to do. */
+  async function openMic() {
+    if (!window.isSecureContext && location.protocol !== "file:") return { err: "insecure" };
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) return { err: "nomic" };
+    try {
+      return { stream: await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }) };
+    } catch (e) {
+      const n = e && e.name;
+      return { err: n === "NotAllowedError" || n === "SecurityError" ? "denied" : n === "NotFoundError" || n === "OverconstrainedError" ? "nomic" : "busy" };
+    }
   }
-  /* record one answer: stops ~1 s after Mây stops talking, or when nobody talks for 7 s */
+  const MIC_HELP = {
+    denied: "Micro đang bị chặn. Bố mẹ bấm vào biểu tượng 🔒 (hoặc ⓘ) cạnh địa chỉ trang web → chọn <b>Cho phép micro</b>, rồi bấm <b>Thử lại</b>. Trên iPhone/iPad: Cài đặt → Safari → Micrô → Cho phép.",
+    nomic: "Không tìm thấy micro trên máy này (hoặc trình duyệt không hỗ trợ ghi âm). Hãy dùng Chrome, Edge hoặc Safari bản mới.",
+    insecure: "Trang phải được mở bằng địa chỉ https:// thì mới dùng được micro.",
+    busy: "Micro đang được một ứng dụng khác dùng (Zalo, Zoom…). Tắt ứng dụng đó rồi bấm <b>Thử lại</b>.",
+  };
+  /* record one answer. Stops ~1.2 s after Mây stops talking, after 8 s of silence, after 12 s, or when tapped again.
+     spoke = her voice was heard (or she tapped stop after talking for a moment – some tablets give no level). */
   function recordAnswer(stream, ac, onLevel) {
     let stop;
     const done = new Promise(res => {
-      const src = ac.createMediaStreamSource(stream), an = ac.createAnalyser();
-      an.fftSize = 1024; src.connect(an);
-      const buf = new Float32Array(an.fftSize);
-      const chunks = [], rec = new MediaRecorder(stream);
+      let src = null, an = null, buf = null;
+      try {
+        if (ac.state !== "running") ac.resume().catch(() => {});
+        src = ac.createMediaStreamSource(stream); an = ac.createAnalyser();
+        an.fftSize = 1024; src.connect(an); buf = new Float32Array(an.fftSize);
+      } catch (e) { an = null; }
+      const chunks = [];
+      let rec;
+      try { rec = new MediaRecorder(stream); } catch (e) { res({ spoke: false, blob: null, err: true }); return; }
       rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
       const t0 = performance.now();
-      let floor = 0.004, n = 0, spoke = 0, quietSince = 0, last = t0, raf = 0, ended = false;
-      rec.onstop = () => { src.disconnect(); res({ spoke: spoke >= 250, blob: chunks.length ? new Blob(chunks, { type: rec.mimeType || "audio/webm" }) : null }); };
-      stop = () => { if (ended) return; ended = true; cancelAnimationFrame(raf); onLevel(0); try { rec.stop(); } catch (e) { res({ spoke: false, blob: null }); } };
+      let floor = 0.004, n = 0, spoke = 0, quietSince = 0, last = t0, raf = 0, ended = false, manual = false, alive = false, peak = 0;
+      rec.onstop = () => {
+        if (src) try { src.disconnect(); } catch (e) { /* */ }
+        const blob = chunks.length ? new Blob(chunks, { type: rec.mimeType || "audio/webm" }) : null;
+        const len = performance.now() - t0;
+        // no level from the analyser (Safari before the first tap, some Android): trust the length of the recording
+        const heard = spoke >= 200 || (manual && len > 900) || (!alive && blob && blob.size > 3000 && len > 1500);
+        res({ spoke: !!heard, blob, len, peak });
+      };
+      stop = (byHand) => {
+        if (ended) return; ended = true; manual = !!byHand;
+        cancelAnimationFrame(raf); clearInterval(watch); onLevel(0, 0);
+        try { rec.state !== "inactive" ? rec.stop() : rec.onstop(); } catch (e) { res({ spoke: false, blob: null }); }
+      };
       const tick = now => {
-        an.getFloatTimeDomainData(buf);
-        let sum = 0; for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
-        const rms = Math.sqrt(sum / buf.length), dt = now - last; last = now;
-        if (now - t0 < 300) { floor = (floor * n + rms) / ++n; } // room noise
-        const loud = now - t0 >= 300 && rms > Math.max(0.018, floor * 2.8);
-        onLevel(Math.min(1, rms / 0.12));
-        if (loud) { spoke += dt; quietSince = 0; } else if (spoke && !quietSince) quietSince = now;
         const t = now - t0;
-        if ((spoke >= 250 && quietSince && now - quietSince > 1100) || (!spoke && t > 7000) || t > 12000) { stop(); return; }
+        let rms = 0;
+        if (an) {
+          an.getFloatTimeDomainData(buf);
+          let sum = 0; for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+          rms = Math.sqrt(sum / buf.length);
+          if (rms > 0.0005) alive = true;
+        }
+        const dt = now - last; last = now;
+        if (t < 300) { floor = (floor * n + rms) / ++n; } // room noise
+        const loud = t >= 300 && rms > Math.max(0.01, floor * 2.2);
+        peak = Math.max(peak, rms);
+        onLevel(Math.min(1, rms / 0.08), t);
+        if (loud) { spoke += dt; quietSince = 0; } else if (spoke && !quietSince) quietSince = now;
+        if ((spoke >= 200 && quietSince && now - quietSince > 1200) || (!spoke && alive && t > 8000) || (!alive && t > 6000) || t > 12000) { stop(false); return; }
         raf = requestAnimationFrame(tick);
       };
-      rec.start(); raf = requestAnimationFrame(tick);
+      // requestAnimationFrame pauses in a background tab: a timer keeps the time limit
+      const watch = setInterval(() => { if (performance.now() - t0 > 12500) stop(false); }, 500);
+      rec.start(250); raf = requestAnimationFrame(tick);
     });
-    return { done, stop: () => stop && stop() };
+    return { done, stop: () => stop && stop(true) };
   }
 
   /* the questions: hello, two small-talk questions, then questions from the lesson */
@@ -2040,10 +2337,10 @@
           <p class="tname">Ms. Sunny</p>
         </div>
         <div class="talk-main" id="tmain">
-          <div class="t-bubble"><b>Hello Mây!</b><span>Cô giáo hỏi, Mây bấm nút 🎤 rồi trả lời bằng giọng nói nhé.</span></div>
+          <div class="t-bubble"><b>Hello Mây!</b><span>Cô giáo hỏi, Mây bấm nút 🎤 to màu xanh rồi trả lời bằng giọng nói nhé.</span></div>
           <div class="age-row"><span>Mây mấy tuổi?</span>${ageChips()}</div>
-          <button class="btn green big" id="startTalk">${I.next} Bắt đầu</button>
-          <p class="talk-note">Bấm Bắt đầu rồi cho phép dùng micro. Giọng của Mây chỉ được ghi tạm trên máy này để nghe lại, không gửi đi đâu, và sẽ mất khi rời trang.</p>
+          <button class="btn green big" id="startTalk">🎤 Bắt đầu</button>
+          <p class="talk-note">Bấm Bắt đầu rồi chọn <b>Cho phép</b> khi trình duyệt hỏi dùng micro. Giọng của Mây chỉ được ghi tạm trên máy này để nghe lại, không gửi đi đâu, và sẽ mất khi rời trang.</p>
         </div>
       </section>`;
     const tbox = $("#tbox"), main = $("#tmain");
@@ -2051,45 +2348,80 @@
       L.save.age = +c.dataset.age; L.persist(); sfx("pop");
       $$(".chip.age").forEach(x => x.setAttribute("aria-pressed", String(x === c)));
     });
-    const talk = async (...keys) => { tbox.classList.add("talking"); const ok = await say(...keys); tbox.classList.remove("talking"); return ok && alive(id); };
+    /* the teacher talks; false only when the page was left (a skipped line does not stop the lesson) */
+    const talk = async (...keys) => { tbox.classList.add("talking"); await say(...keys); tbox.classList.remove("talking"); return alive(id); };
 
-    let stream = null, ac = null, cur = null;
+    let stream = null, ac = null, cur = null, mine = null;
     const urls = [];
     onLeave(() => {
       if (cur) cur.stop();
+      if (mine) mine.pause();
       if (stream) stream.getTracks().forEach(t => t.stop());
       if (ac) ac.close().catch(() => {});
+      L.micMode(false); L.resumeMusic();
       if (!opts.keepUrls) urls.forEach(u => URL.revokeObjectURL(u));
     });
 
-    $("#startTalk").onclick = async () => {
-      main.innerHTML = `<p class="talk-wait">…</p>`;
-      stream = await openMic();
-      if (!alive(id)) { if (stream) stream.getTracks().forEach(t => t.stop()); return; }
-      if (stream) { ac = new (window.AudioContext || window.webkitAudioContext)(); ac.resume().catch(() => {}); }
+    async function start(withMic) {
+      main.innerHTML = `<p class="talk-wait">🎤 …</p><p class="talk-note">Đang mở micro – nếu trình duyệt hỏi, bấm <b>Cho phép</b>.</p>`;
+      if (withMic) {
+        // inside the tap: the audio context and the iPhone audio session must be set up before waiting
+        L.micMode(true);
+        if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); ac.resume().catch(() => {}); } catch (e) { ac = null; } }
+        const r = await openMic();
+        if (!alive(id)) { if (r.stream) r.stream.getTracks().forEach(t => t.stop()); return; }
+        if (r.err || !ac) { L.micMode(false); return micProblem(r.err || "nomic"); }
+        stream = r.stream;
+      }
+      L.pauseMusic();
       run(talkItems(opts.n || 4));
-    };
+    }
+    function micProblem(err) {
+      main.innerHTML = `
+        <div class="t-bubble mic-problem"><b>Cô chưa nghe được Mây 🙉</b><span>${MIC_HELP[err] || MIC_HELP.nomic}</span></div>
+        <div class="talk-end">
+          ${err !== "insecure" && err !== "nomic" ? `<button class="btn green" id="retryMic">🎤 Thử lại</button>` : ""}
+          <button class="btn blue" id="noMic">${I.next} Nói không cần micro</button>
+        </div>`;
+      if ($("#retryMic")) $("#retryMic").onclick = () => start(true);
+      $("#noMic").onclick = () => start(false);
+    }
+    $("#startTalk").onclick = () => start(true);
 
-    /* the 🎤 button: tap to talk, it stops by itself when Mây stops talking (or tap again) */
-    function micTurn(btn, label, ring, onStart) {
+    /* the 🎤 button: ready at once (a tap stops the teacher), stops by itself when Mây stops talking, or on a second tap */
+    function micTurn(btn, label, ring, timer, onStart) {
       return new Promise(res => {
         let state = "ready", nudge = 0;
-        const set = (st, text) => { state = st; btn.dataset.state = st; label.textContent = text; };
-        set("ready", "Bấm để nói");
-        nudge = later(() => { if (state === "ready" && alive(id)) talk("t_turn"); }, 9000);
+        const set = (st, text) => { state = st; btn.dataset.state = st; label.innerHTML = text; };
+        set("ready", "Bấm vào đây rồi nói");
+        const nudgeLater = () => { clearTimeout(nudge); nudge = later(() => { if (state === "ready" && alive(id)) talk("t_tap_mic"); }, 10000); };
+        nudgeLater();
         btn.onclick = async () => {
           if (state === "ready") {
             clearTimeout(nudge); hush(); onStart();
-            set("rec", "Mây nói đi… (bấm để dừng)"); sfx("pop");
-            cur = recordAnswer(stream, ac, v => ring.style.setProperty("--lv", v.toFixed(2)));
+            if (ac && ac.state !== "running") ac.resume().catch(() => {});
+            set("rec", "🔴 Mây nói đi… <small>(bấm lần nữa để dừng)</small>"); sfx("pop");
+            cur = recordAnswer(stream, ac, (v, t) => {
+              ring.style.setProperty("--lv", v.toFixed(2));
+              if (timer) timer.textContent = t ? `${Math.floor(t / 1000)}s` : "";
+            });
             const r = await cur.done; cur = null;
             if (!alive(id)) return res(null);
-            set("done", "");
+            set("done", r.spoke ? "✔ Cô nghe rồi!" : "");
             res(r);
           } else if (state === "rec" && cur) cur.stop();
         };
       });
     }
+    /* play Mây's own voice back, so she knows it was recorded */
+    const playMine = url => new Promise(res => {
+      if (mine) mine.pause();
+      mine = new Audio(url);
+      const end = () => { clearTimeout(t); res(); };
+      const t = setTimeout(end, 9000);
+      mine.onended = end; mine.onerror = end;
+      mine.play().catch(end);
+    });
 
     async function run(items) {
       const answers = [];
@@ -2104,38 +2436,48 @@
           <div class="talk-ctl">
             <button class="btn round white" id="tq" aria-label="Hear the question again">${I.sound}</button>
             ${stream
-              ? `<button class="mic" id="mic" data-state="wait" aria-label="Record Mây's answer"><span class="mic-ring" id="ring"></span><span class="mic-ico" aria-hidden="true">🎤</span><span class="mic-say" id="micSay" aria-live="polite">Nghe cô hỏi…</span></button>`
-              : `<button class="btn green" id="said" disabled>${I.check} Mây trả lời rồi!</button>`}
+              ? `<button class="mic" id="mic" data-state="ready" aria-label="Record Mây's answer"><span class="mic-ring" id="ring"></span><span class="mic-ico" aria-hidden="true">🎤</span><span class="mic-time" id="micTime"></span></button>`
+              : `<button class="btn green big" id="said">${I.check} Mây trả lời rồi!</button>`}
             ${aKey ? `<button class="btn round white" id="th" aria-label="Hear the answer">💡</button>` : ""}
           </div>
+          ${stream ? `<p class="mic-say" id="micSay" aria-live="polite"></p>` : ""}
           <div class="talk-progress">${items.map((_, j) => `<i class="${j < k ? "on" : j === k ? "now" : ""}"></i>`).join("")}</div>`;
         const mb = $("#mb"), mt = $("#mt");
         const ask = () => it.repeat ? talk("t_repeat", qKey) : talk(qKey);
         let recording = false;
         $("#tq").onclick = () => { if (!recording) ask(); };
         if ($("#th")) $("#th").onclick = () => { if (!recording) { mb.classList.add("show"); talk(aKey); } };
-        if (!(await ask())) return;
 
         let score = 0, blob = null;
         if (stream) {
+          // the 🎤 works while the teacher is still asking: tapping it stops her and starts recording
           for (let tryN = 0; tryN < 2; tryN++) {
-            const r = await micTurn($("#mic"), $("#micSay"), $("#ring"), () => { recording = true; });
+            const turn = micTurn($("#mic"), $("#micSay"), $("#ring"), $("#micTime"), () => { recording = true; });
+            if (tryN === 0) ask(); // not awaited
+            const r = await turn;
             recording = false;
             if (!r) return;
             if (r.spoke) { score = tryN ? 0.5 : 1; blob = r.blob; break; }
+            if (r.blob && r.blob.size > 3000) blob = r.blob;
             mb.classList.add("show");
-            $("#micSay").textContent = "Cô chưa nghe thấy…";
+            $("#micSay").innerHTML = "Cô chưa nghe rõ – Mây nói to hơn nhé!";
             if (tryN === 0 && !(await talk("t_repeat", aKey || "t_turn"))) return;
           }
         } else {
-          const said = $("#said"); said.disabled = false;
+          ask();
+          const said = $("#said");
           await new Promise(res => { said.onclick = res; });
           if (!alive(id)) return;
-          score = 1;
+          hush(); score = 1;
         }
         mb.classList.add("show");
         const ans = { q: it.q, a: it.a, score, url: null };
-        if (blob) { ans.url = URL.createObjectURL(blob); urls.push(ans.url); mt.insertAdjacentHTML("beforeend", ` <button class="play-me" data-u="${ans.url}" aria-label="Play Mây's answer">▶</button>`); }
+        if (blob) {
+          ans.url = URL.createObjectURL(blob); urls.push(ans.url);
+          mt.insertAdjacentHTML("beforeend", ` <button class="play-me" data-u="${ans.url}" aria-label="Play Mây's answer">▶</button>`);
+          // the first answers: Mây hears herself (then only on the ▶ button, to keep the lesson short)
+          if (k < 2 || !score) { if (!(await talk("t_yourvoice"))) return; await playMine(ans.url); if (!alive(id)) return; }
+        }
         answers.push(ans);
         if (score) {
           sfx("good"); addStar(1, mb); restart(mb, "pop"); L.floaters(mb, "e_heart", 3);
@@ -2144,7 +2486,9 @@
         await wait(300);
         if (!alive(id)) return;
       }
-      L.save.talks = (L.save.talks || 0) + 1; L.persist();
+      L.save.talks = (L.save.talks || 0) + 1;
+      L.save.spoken = (L.save.spoken || 0) + answers.filter(x => x.score).length;
+      L.persist();
       if (opts.onDone) { opts.onDone(answers); return; }
       finish("teacher");
       main.innerHTML = `
@@ -2217,7 +2561,7 @@
   const examOf = id => EXAMS.find(x => x.id === id);
   /* the test shown on Home: the next one, or the last one until a week after its result */
   const homeExam = () => EXAMS.find(x => TODAY <= plusDays(x.days[x.days.length - 1].d, 7));
-  const examWeeks = ex => WEEKS.filter(wk => wk.from < ex.upTo);
+  const examWeeks = ex => WEEKS.filter(wk => !wk.pre && wk.from < ex.upTo);
   function examCtx(ex) {
     const wks = examWeeks(ex);
     const fresh = uniqEn(wks.flatMap(wk => wk.fresh).map(id => W[id]));
@@ -2357,15 +2701,15 @@
   }
 
   /* ---------- router ----------
-     #home  #stickers  #care  #review  #test/<exam>  #test/<exam>/<words|mix|teacher|full>
+     #home  #stickers  #care  #review  #review/<activity|weak>  #report  #test/<exam>  #test/<exam>/<words|mix|teacher|full>
      #w/<week>  #w/<week>/<activity>   #m/<month>  #m/<month>/<activity>   #play/<game> */
   const ACTS = {
     words: () => words(), find: () => quiz("find"), qa: () => quiz("qa"), mix: () => quiz("mix"), say: sayIt,
-    letter, explore, gingerbread, tidy, pack, moon, taphear, bubbles, match3, shadow, memory,
+    letter, explore, gingerbread, tidy, pack, moon, taphear, bubbles, match3, shadow, memory, copy: copyCards,
     teacher: () => ctx.exam ? teacher({ title: ["Speaking test", "Thi nói – cô hỏi, Mây trả lời"], intro: "t_speak", n: 6 }) : teacher(),
     peekaboo: match3, // Peekaboo was replaced by Match 3 (old links)
   };
-  const OLD_GAMES = ["taphear", "bubbles", "match3", "peekaboo", "shadow", "memory"];
+  const OLD_GAMES = ["taphear", "bubbles", "match3", "peekaboo", "shadow", "memory", "copy"];
   function resolve(hash) {
     const [a, b, c] = hash.split("/");
     if ([a, b, c].some(x => OFF.has(x) || (x === "peekaboo" && OFF.has("match3")))) { ctx = playCtx(); return ["home", home]; } // turned-off games
@@ -2377,7 +2721,13 @@
       const m = monthOf(+b);
       if (m && (!c || ACTS[c])) { ctx = monthCtx(m); return c ? [c, ACTS[c]] : ["month", () => monthPage(m)]; }
     }
-    if (a === "review") { ctx = reviewCtx(); return ["review", () => quiz("mix")]; }
+    if (a === "review") {
+      if (c === undefined && b === "weak") { ctx = weakCtx(); return ["weak", () => quiz("find", { n: 10, title: ["Practise", "Luyện từ chưa nhớ – nghe và chọn"] })]; }
+      ctx = reviewAllCtx();
+      if (b === "mix") { ctx.back = "#home"; ctx.backLabel = "Home"; }
+      return b && ACTS[b] && !OFF.has(b) ? [b, ACTS[b]] : ["review", reviewPage];
+    }
+    if (a === "report") { ctx = playCtx(); return ["report", report]; }
     if (a === "test") {
       const ex = examOf(b) || homeExam() || EXAMS[EXAMS.length - 1];
       if (ex) {

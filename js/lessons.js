@@ -100,6 +100,109 @@ window.LESSONS = (() => {
     { id: "circle",     en: "circle",       vi: "hình tròn",         a: "a circle" },
     { id: "square",     en: "square",       vi: "hình vuông",        a: "a square" },
     { id: "triangle",   en: "triangle",     vi: "hình tam giác",     a: "a triangle" },
+    // Trước tháng 8 (hè) – flashcards of the summer class (Downloads/english-nemo2), deduplicated:
+    // words already above (apple, ant, bird, banana, girl, juice, nose, pineapple, rabbit, water, yellow, red, blue,
+    // beach, picnic, camping, hot dog, ice cream, mountains) keep their picture and are reused by id.
+    // ABC A – F
+    { id: "cat",        en: "cat",          vi: "con mèo",           a: "a cat" },
+    { id: "computer",   en: "computer",     vi: "máy tính",          a: "a computer" },
+    { id: "doll",       en: "doll",         vi: "búp bê",            a: "a doll" },
+    { id: "dog",        en: "dog",          vi: "con chó",           a: "a dog" },
+    { id: "elephant",   en: "elephant",     vi: "con voi",           a: "an elephant" },
+    { id: "egg",        en: "egg",          vi: "quả trứng",         a: "an egg" },
+    { id: "fish",       en: "fish",         vi: "con cá",            a: "a fish" },
+    { id: "fan",        en: "fan",          vi: "cái quạt",          a: "a fan" },
+    // ABC G – L
+    { id: "gorilla",    en: "gorilla",      vi: "con khỉ đột",       a: "a gorilla" },
+    { id: "house",      en: "house",        vi: "ngôi nhà",          a: "a house" },
+    { id: "horse",      en: "horse",        vi: "con ngựa",          a: "a horse" },
+    { id: "igloo",      en: "igloo",        vi: "nhà băng",          a: "an igloo" },
+    { id: "iguana",     en: "iguana",       vi: "con kỳ nhông",      a: "an iguana" },
+    { id: "jet",        en: "jet",          vi: "máy bay phản lực",  a: "a jet" },
+    { id: "kangaroo",   en: "kangaroo",     vi: "con chuột túi",     a: "a kangaroo" },
+    { id: "kite",       en: "kite",         vi: "con diều",          a: "a kite" },
+    { id: "lemon",      en: "lemon",        vi: "quả chanh",         a: "a lemon" },
+    { id: "lion",       en: "lion",         vi: "con sư tử",         a: "a lion" },
+    // ABC M – R ("quite" on the card is a typo: the picture means quiet)
+    { id: "monkey",     en: "monkey",       vi: "con khỉ",           a: "a monkey" },
+    { id: "mouse",      en: "mouse",        vi: "con chuột",         a: "a mouse" },
+    { id: "nest",       en: "nest",         vi: "cái tổ chim",       a: "a nest" },
+    { id: "octopus",    en: "octopus",      vi: "con bạch tuộc",     a: "an octopus" },
+    { id: "ostrich",    en: "ostrich",      vi: "con đà điểu",       a: "an ostrich" },
+    { id: "pen",        en: "pen",          vi: "cái bút",           a: "a pen" },
+    { id: "queen",      en: "queen",        vi: "nữ hoàng",          a: "a queen" },
+    { id: "quiet",      en: "quiet",        vi: "im lặng",           a: "quiet", find: "Who is quiet?" },
+    { id: "rose",       en: "rose",         vi: "bông hồng",         a: "a rose" },
+    // ABC S – V
+    { id: "sun",        en: "sun",          vi: "mặt trời",          a: "the sun" },
+    { id: "soap",       en: "soap",         vi: "xà phòng",          a: "soap" },
+    { id: "teacher",    en: "teacher",      vi: "cô giáo",           a: "a teacher" },
+    { id: "ten",        en: "ten",          vi: "số mười",           a: "ten", find: "Find number ten." },
+    { id: "up",         en: "up",           vi: "lên trên",          a: "up", find: "Which way is up?" },
+    { id: "umbrella",   en: "umbrella",     vi: "cái ô",             a: "an umbrella" },
+    { id: "vet",        en: "vet",          vi: "bác sĩ thú y",      a: "a vet" },
+    { id: "violin",     en: "violin",       vi: "đàn vi-ô-lông",     a: "a violin" },
+    // ABC W – Z
+    { id: "watch",      en: "watch",        vi: "đồng hồ đeo tay",   a: "a watch" },
+    { id: "fox",        en: "fox",          vi: "con cáo",           a: "a fox" },
+    { id: "six",        en: "six",          vi: "số sáu",            a: "six", find: "Find number six." },
+    { id: "yoyo",       en: "yo-yo",        vi: "con quay yo-yo",    a: "a yo-yo" },
+    { id: "zebra",      en: "zebra",        vi: "con ngựa vằn",      a: "a zebra" },
+    { id: "zoo",        en: "zoo",          vi: "sở thú",            a: "a zoo" },
+    // colors & weather
+    { id: "orange",     en: "orange",       vi: "màu cam",           a: "orange", find: "Find orange." },
+    { id: "green",      en: "green",        vi: "màu xanh lá",       a: "green", find: "Find green." },
+    { id: "sunny",      en: "sunny",        vi: "trời nắng",         a: "sunny", find: "Find sunny." },
+    { id: "rainy",      en: "rainy",        vi: "trời mưa",          a: "rainy", find: "Find rainy." },
+    { id: "windy",      en: "windy",        vi: "trời gió",          a: "windy", find: "Find windy." },
+    { id: "snowy",      en: "snowy",        vi: "trời có tuyết",     a: "snowy", find: "Find snowy." },
+    { id: "stormy",     en: "stormy",       vi: "trời bão",          a: "stormy", find: "Find stormy." },
+    // under the sea
+    { id: "starfish",   en: "starfish",     vi: "con sao biển",      a: "a starfish" },
+    { id: "whale",      en: "whale",        vi: "cá voi",            a: "a whale" },
+    { id: "shark",      en: "shark",        vi: "cá mập",            a: "a shark" },
+    { id: "jellyfish",  en: "jellyfish",    vi: "con sứa",           a: "a jellyfish" },
+    { id: "turtle",     en: "turtle",       vi: "con rùa",           a: "a turtle" },
+    { id: "walrus",     en: "walrus",       vi: "con hải mã",        a: "a walrus" },
+    { id: "lobster",    en: "lobster",      vi: "tôm hùm",           a: "a lobster" },
+    { id: "ray",        en: "ray",          vi: "cá đuối",           a: "a ray" },
+    // at the beach
+    { id: "sea",        en: "sea",          vi: "biển",              a: "the sea" },
+    { id: "sand",       en: "sand",         vi: "cát",               a: "sand" },
+    { id: "pool",       en: "pool",         vi: "bể bơi",            a: "a pool" },
+    { id: "sandcastle", en: "sandcastle",   vi: "lâu đài cát",       a: "a sandcastle" },
+    { id: "shell",      en: "shell",        vi: "vỏ sò",             a: "a shell" },
+    { id: "float",      en: "float",        vi: "phao bơi",          a: "a float" },
+    { id: "bucket",     en: "bucket",       vi: "cái xô",            a: "a bucket" },
+    { id: "shovel",     en: "shovel",       vi: "cái xẻng",          a: "a shovel" },
+    { id: "ball",       en: "ball",         vi: "quả bóng",          a: "a ball" },
+    { id: "bananaboat", en: "banana boat",  vi: "thuyền chuối",      a: "a banana boat" },
+    // summer food & fun
+    { id: "watermelon", en: "watermelon",   vi: "dưa hấu",           a: "watermelon" },
+    { id: "coconut",    en: "coconut",      vi: "quả dừa",           a: "a coconut" },
+    { id: "seafood",    en: "seafood",      vi: "hải sản",           a: "seafood" },
+    { id: "sausages",   en: "sausages",     vi: "xúc xích",          a: "sausages", pl: true },
+    { id: "fishing",    en: "fishing",      vi: "câu cá",            a: "fishing", find: "Who is fishing?" },
+    { id: "swimming",   en: "swimming",     vi: "đang bơi",          a: "swimming", find: "Who is swimming?" },
+    { id: "playing",    en: "playing",      vi: "đang chơi",         a: "playing", find: "Who is playing?" },
+    // places & transport
+    { id: "river",      en: "river",        vi: "dòng sông",         a: "a river" },
+    { id: "lake",       en: "lake",         vi: "cái hồ",            a: "a lake" },
+    { id: "sky",        en: "sky",          vi: "bầu trời",          a: "the sky" },
+    { id: "flowers",    en: "flowers",      vi: "những bông hoa",    a: "flowers", pl: true },
+    { id: "trees",      en: "trees",        vi: "cây",               a: "trees", pl: true },
+    { id: "car",        en: "car",          vi: "ô tô",              a: "a car" },
+    { id: "plane",      en: "plane",        vi: "máy bay",           a: "a plane" },
+    { id: "bike",       en: "bike",         vi: "xe đạp",            a: "a bike" },
+    // summer clothes
+    { id: "hat",        en: "hat",          vi: "cái mũ",            a: "a hat" },
+    { id: "dress",      en: "dress",        vi: "váy liền",          a: "a dress" },
+    { id: "skirt",      en: "skirt",        vi: "chân váy",          a: "a skirt" },
+    { id: "shorts",     en: "shorts",       vi: "quần soóc",         a: "shorts", pl: true },
+    { id: "tshirt",     en: "T-shirt",      vi: "áo phông",          a: "a T-shirt" },
+    { id: "sunglasses", en: "sunglasses",   vi: "kính râm",          a: "sunglasses", pl: true },
+    { id: "bag",        en: "bag",          vi: "cái túi",           a: "a bag" },
+    { id: "towel",      en: "towel",        vi: "khăn tắm",          a: "a towel" },
     // counting pictures for "How many …?" (only used as question pictures, never in a day's flashcards)
     { id: "n_boy1",     en: "one boy",      vi: "một bạn trai",      a: "one boy", noQuiz: true },
     { id: "n_boy2",     en: "two boys",     vi: "hai bạn trai",      a: "two boys", noQuiz: true },
@@ -122,7 +225,74 @@ window.LESSONS = (() => {
      extra: special activities of the week; song: the class song (YouTube) */
   const SONG_FAMILY = "https://youtu.be/d_WQEw13TCo?si=UbhVZFhQyYRm0I9p";
   const SONG_MOON = "https://youtu.be/tyxhkJau1O0?si=nCEM7StysrX0Qn9J";
+  /* before August: the summer class flashcards, as lessons (pre: true → "Bài 1, 2…", not part of the school tests).
+     ABC lessons: one "day" per letter. */
+  const abc = (letters) => letters.map(([l, ws]) => ({ d: l, label: `Letter ${l}`, words: ws }));
+  const abcSay = (letters) => ({ type: "say", lines: letters.map(([l, ws]) => `${l} is for ${W[ws[0]].en}.`), pic: letters[0][1][0] });
+  const ABC1 = [["A", ["apple", "ant"]], ["B", ["bird", "banana"]], ["C", ["cat", "computer"]], ["D", ["doll", "dog"]], ["E", ["elephant", "egg"]], ["F", ["fish", "fan"]]];
+  const ABC2 = [["G", ["gorilla", "girl"]], ["H", ["house", "horse"]], ["I", ["igloo", "iguana"]], ["J", ["jet", "juice"]], ["K", ["kangaroo", "kite"]], ["L", ["lemon", "lion"]]];
+  const ABC3 = [["M", ["monkey", "mouse"]], ["N", ["nose", "nest"]], ["O", ["octopus", "ostrich"]], ["P", ["pineapple", "pen"]], ["Q", ["queen", "quiet"]], ["R", ["rabbit", "rose"]]];
+  const ABC4 = [["S", ["sun", "soap"]], ["T", ["teacher", "ten"]], ["U", ["umbrella", "up"]], ["V", ["vet", "violin"]]];
+  const ABC5 = [["W", ["watch", "water"]], ["X", ["fox", "six"]], ["Y", ["yellow", "yoyo"]], ["Z", ["zebra", "zoo"]]];
+  const PRE = (n, en, vi, theme, cover, days, qa) => ({
+    id: "t7w" + n, month: 7, pre: true, from: `2026-07-${String(n).padStart(2, "0")}`, to: `2026-07-${String(n).padStart(2, "0")}`,
+    dates: "Hè 2026", en, vi, theme, cover, days, qa, extra: [],
+  });
+  const WHAT = items => ({ type: "ask", q: "What is it?", a: "It's {a}.", items });
   const WEEKS = [
+    PRE(1, "ABC: A – F", "Chữ cái A – F", "abc", "elephant", abc(ABC1), [
+      WHAT(["apple", "ant", "bird", "banana", "cat", "computer", "doll", "dog", "elephant", "egg", "fish", "fan"]), abcSay(ABC1)]),
+    PRE(2, "ABC: G – L", "Chữ cái G – L", "abc", "lion", abc(ABC2), [
+      WHAT(["gorilla", "house", "horse", "igloo", "iguana", "jet", "kangaroo", "kite", "lemon", "lion"]),
+      { type: "ask", q: "Who is she?", a: "She is {a}.", items: ["girl"] }, abcSay(ABC2)]),
+    PRE(3, "ABC: M – R", "Chữ cái M – R", "abc", "monkey", abc(ABC3), [
+      WHAT(["monkey", "mouse", "nose", "nest", "octopus", "ostrich", "pineapple", "pen", "rabbit", "rose"]),
+      { type: "ask", q: "Who is she?", a: "She is {a}.", items: ["queen"] },
+      { type: "say", lines: ["Be quiet, please."], pic: "quiet" }, abcSay(ABC3)]),
+    PRE(4, "ABC: S – V", "Chữ cái S – V", "abc", "umbrella", abc(ABC4), [
+      WHAT(["sun", "soap", "umbrella", "violin"]),
+      { type: "ask", q: "Who is she?", a: "She is {a}.", items: ["teacher", "vet"] },
+      { type: "ask", q: "What number is it?", a: "It's {en}.", items: ["ten"] },
+      { type: "say", lines: ["Stand up!"], pic: "up" }, abcSay(ABC4)]),
+    PRE(5, "ABC: W – Z", "Chữ cái W – Z", "abc", "zebra", abc(ABC5), [
+      WHAT(["watch", "fox", "yoyo", "zebra", "zoo"]),
+      { type: "ask", q: "What number is it?", a: "It's {en}.", items: ["six"] },
+      { type: "ask", q: "What color is it?", a: "It's {en}.", items: ["yellow"] }, abcSay(ABC5)]),
+    PRE(6, "Colors & weather", "Màu sắc & thời tiết", "color", "sunny", [
+      { d: "Colors", label: "Colors", words: ["red", "orange", "yellow", "green", "blue"] },
+      { d: "Weather", label: "Weather", words: ["sunny", "rainy", "windy", "snowy", "stormy"] }], [
+      { type: "ask", q: "What color is it?", a: "It's {en}.", items: ["red", "orange", "yellow", "green", "blue"] },
+      { type: "ask", q: "How's the weather?", a: "It's {en}.", items: ["sunny", "rainy", "windy", "snowy", "stormy"] }]),
+    PRE(7, "Under the sea", "Dưới đáy biển", "sea", "whale", [
+      { d: "Sea animals", label: "Sea animals", words: ["starfish", "whale", "shark", "jellyfish", "turtle", "walrus", "lobster", "ray"] },
+      { d: "ABC", label: "Review", words: ["fish", "octopus"], review: true }], [
+      WHAT(["starfish", "whale", "shark", "jellyfish", "turtle", "walrus", "lobster", "ray", "fish", "octopus"]),
+      { type: "ask", q: "What can you see?", a: "I can see {a}.", items: ["whale", "shark", "turtle", "starfish", "jellyfish", "fish"] }]),
+    PRE(8, "At the beach", "Đi biển", "beach", "sandcastle", [
+      { d: "Beach", label: "Beach", words: ["sea", "sand", "beach", "pool", "sandcastle", "shell"] },
+      { d: "Beach toys", label: "Beach toys", words: ["bucket", "shovel", "ball", "float", "bananaboat"] }], [
+      { type: "ask", q: "What do you have?", a: "I have {a}.", items: ["bucket", "shovel", "ball", "float", "shell"] },
+      { type: "ask", q: "Where are you?", a: "I'm at the {en}.", items: ["beach", "pool"] },
+      WHAT(["sea", "sand", "sandcastle", "bananaboat"]),
+      { type: "say", lines: ["Let's go to the beach!"], pic: "beach" }]),
+    PRE(9, "Summer food", "Đồ ăn mùa hè", "summer", "watermelon", [
+      { d: "Summer food", label: "Food", words: ["icecream", "watermelon", "juice", "coconut", "hotdog", "seafood", "sausages"] }], [
+      { type: "yesno", q: "Do you want {a}?", yes: "Yes, please.", no: "No, thank you.", scene: "want", items: ["icecream", "watermelon", "juice", "coconut", "hotdog", "sausages"] },
+      WHAT(["icecream", "watermelon", "coconut", "seafood", "sausages", "hotdog"])]),
+    PRE(10, "Summer fun", "Vui chơi mùa hè", "summer", "fishing", [
+      { d: "Summer fun", label: "Fun", words: ["camping", "fishing", "swimming", "playing", "picnic"] }], [
+      { type: "ask", q: "What are you doing?", a: "I'm {en}.", items: ["camping", "fishing", "swimming", "playing"] },
+      { type: "say", lines: ["Let's have a picnic!"], pic: "picnic" }]),
+    PRE(11, "Places & transport", "Nơi chốn & xe cộ", "places", "plane", [
+      { d: "Places", label: "Places", words: ["mountains", "river", "lake", "sky", "flowers", "trees"] },
+      { d: "Transport", label: "Transport", words: ["car", "plane", "bike"] }], [
+      { type: "ask", q: "What can you see?", a: "I can see {a}.", items: ["mountains", "river", "lake", "sky", "flowers", "trees"] },
+      { type: "ask", q: "How do you go?", a: "I go by {en}.", items: ["car", "plane", "bike"] }]),
+    PRE(12, "Summer clothes", "Quần áo mùa hè", "clothes", "tshirt", [
+      { d: "Clothes", label: "Clothes", words: ["hat", "dress", "skirt", "shorts", "tshirt", "sunglasses"] },
+      { d: "Bags", label: "Beach bag", words: ["bag", "towel"] }], [
+      { type: "ask", q: "What are you wearing?", a: "I'm wearing {a}.", items: ["hat", "dress", "skirt", "shorts", "tshirt", "sunglasses"] },
+      { type: "yesno", q: "Do you have {a}?", yes: "Yes, I do.", no: "No, I don't.", scene: "bag", items: ["towel", "hat", "sunglasses", "ball", "bucket"] }]),
     {
       id: "t8w2", month: 8, from: "2026-08-10", to: "2026-08-14", dates: "10 – 14/8",
       en: "Camping", vi: "Cắm trại", theme: "camp", cover: "tent",
@@ -289,6 +459,7 @@ window.LESSONS = (() => {
     },
   ];
   const MONTHS = [
+    { id: 7,  en: "Summer",   vi: "Trước tháng 8", art: "sun" },
     { id: 8,  en: "August",   vi: "Tháng 8",  art: "beach" },
     { id: 9,  en: "September", vi: "Tháng 9", art: "school" },
     { id: 10, en: "October",  vi: "Tháng 10", art: "pumpkin" },
@@ -398,13 +569,17 @@ window.LESSONS = (() => {
     try1: "Almost! Try again.", try2: "Good try! Look again.", try3: "Don't worry. You can do it!", try4: "Listen again. Try one more time.",
     got_it: "You got it! Good job!", look_shine: "Look at the shining one!",
     test_start: "Let's start the test!", test_done: "You finished the test! Well done!",
+    // supermarket aisles, copy-the-cards game, review, the microphone
+    shop_pick: "What shall we buy today?", copy_cards: "Look! Make the same cards!", copy_more: "More cards!",
+    review_all: "Let's review everything!", weak_words: "Let's practise these words!",
+    t_yourvoice: "Listen! This is you!", t_hear_you: "I can hear you!", t_tap_mic: "Tap the microphone and talk!",
     slow1: "Take your time.", slow2: "Listen carefully.", slow3: "Are you ready? Tap your answer!", need_help: "Need help? Look at the shining one!",
   };
   /* the supermarket sells the food words of the lessons */
   /* ---------- stickers: one for every 5 stars, drawn at random (doubles are counted).
      Every sticker is used in "My friend": food → Eat, wear → Dress, scene/deco → Play, bath/sleep → their rooms.
      voice: an older line key that already has an mp3; otherwise the key is made from the kind (eat_, put_, go_, use_) */
-const FOOD = ["apple", "banana", "sandwich", "hotdog", "icecream", "water", "juice", "milk", "mooncake", "pineapple"];
+  const FOOD = ["apple", "banana", "sandwich", "hotdog", "icecream", "water", "juice", "milk", "mooncake", "pineapple", "egg", "lemon", "coconut", "seafood", "sausages"];
   const STICKERS = [
     // food
     { id: "banana", en: "banana", art: "e_banana", kind: "food", say: "Eat a banana." },
@@ -491,6 +666,26 @@ const FOOD = ["apple", "banana", "sandwich", "hotdog", "icecream", "water", "jui
   const USE_KEY = { food: "eat_", wear: "put_", scene: "go_", bath: "use_", sleep: "use_" };
   STICKERS.forEach(s => { if (s.say) s.voice = s.voice || USE_KEY[s.kind] + s.id; });
 
+  /* ---------- supermarket: aisles to choose from; each one is a different shopping list ----------
+     items: lesson words (only once taught) or stickers (always there). "I need …" is said with `a`. */
+  const SHOP_A = { strawberry: "a strawberry", grapes: "some grapes", cupcake: "a cupcake", pizza: "some pizza", doughnut: "a doughnut",
+    cookie: "a cookie", shoes: "shoes", socks: "socks", teddy: "a teddy bear", balloon: "a balloon", carrot: "a carrot", lollipop: "a lollipop" };
+  const SHOP = [
+    { id: "fruit",   en: "Fruit",         vi: "Hoa quả",          art: "pineapple", items: ["apple", "banana", "pineapple", "watermelon", "lemon", "coconut", "strawberry", "grapes"] },
+    { id: "food",    en: "Food & drinks", vi: "Đồ ăn, đồ uống",   art: "sandwich",  items: ["sandwich", "hotdog", "icecream", "mooncake", "egg", "sausages", "seafood", "water", "juice", "milk", "cupcake", "pizza", "doughnut", "cookie", "carrot"] },
+    { id: "clothes", en: "Clothes",       vi: "Quần áo",          art: "dress",     items: ["hat", "dress", "skirt", "shorts", "tshirt", "sunglasses", "bag", "shoes", "socks", "umbrella"] },
+    { id: "toys",    en: "Toys",          vi: "Đồ chơi",          art: "ball",      items: ["ball", "kite", "doll", "yoyo", "teddy", "balloon", "car", "plane", "bike", "lollipop"] },
+    { id: "school",  en: "School things", vi: "Đồ dùng học tập",  art: "backpack",  items: ["backpack", "book", "crayon", "gluestick", "pencil", "scissors", "pen", "paintbrush"] },
+    { id: "beach",   en: "Beach shop",    vi: "Đồ đi biển",       art: "bucket",    items: ["bucket", "shovel", "float", "ball", "sunglasses", "hat", "towel", "umbrella", "shell"] },
+  ];
+  /* one shop item: picture, word, and the "a …" used in "I need …" */
+  function shopItem(id) {
+    const w = W[id];
+    if (w) return { id, en: w.en, a: w.a, art: id, word: true };
+    const s = STICKERS.find(x => x.id === id);
+    return s ? { id, en: s.en, a: SHOP_A[id] || "a " + s.en, art: s.art, word: false } : null;
+  }
+
   /* every line the app can say: key → text (used for the voice files and as speech fallback) */
   function allLines() {
     const L = { ...UI };
@@ -511,8 +706,9 @@ const FOOD = ["apple", "banana", "sandwich", "hotdog", "icecream", "water", "jui
     Object.values(TEACHER.ages).forEach(t => { L[slug(t)] = t; });
     Object.entries(TEACHER.keys).forEach(([k, t]) => { L["t_" + k] = t; });
     FOOD.forEach(id => { L["need_" + id] = `I need ${W[id].a}.`; });
+    SHOP.forEach(sh => { L["aisle_" + sh.id] = `Let's buy ${sh.id === "beach" ? "things for the beach" : sh.en.toLowerCase().replace("&", "and")}!`; sh.items.forEach(id => { const it = shopItem(id); L["need_" + id] = `I need ${it.a}.`; if (!L["w_" + id]) L["w_" + id] = cap(it.en) + "."; }); });
     return L;
   }
 
-  return { WORDS, W, WEEKS, MONTHS, EXAMS, EXAM_KINDS, TEACHER, LETTERS, STICKERS, FOOD, slug, qaLines, allLines };
+  return { WORDS, W, WEEKS, MONTHS, EXAMS, EXAM_KINDS, TEACHER, LETTERS, STICKERS, FOOD, SHOP, shopItem, slug, qaLines, allLines };
 })();

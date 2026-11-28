@@ -112,7 +112,30 @@ window.LS = (() => {
 
   /* adaptive difficulty: -3 (needs help) … +3 (knows it) */
   const skill = id => save.skill[id] || 0;
-  function learn(id, ok) { save.skill[id] = Math.max(-3, Math.min(3, skill(id) + (ok ? 1 : -1))); persist(); }
+  /* learning record per word (for the report): r = right first time, w = wrong/with help, last = the last 5 answers (1/0), v = flashcard views */
+  const stat = id => (save.stat || (save.stat = {}))[id] || (save.stat[id] = { r: 0, w: 0, last: [], v: 0 });
+  function learn(id, ok) {
+    save.skill[id] = Math.max(-3, Math.min(3, skill(id) + (ok ? 1 : -1)));
+    const s = stat(id);
+    if (ok) s.r++; else s.w++;
+    s.last = [...s.last, ok ? 1 : 0].slice(-5); s.t = Date.now();
+    persist();
+  }
+  function seen(id) { stat(id).v++; persist(); }
+  /* where a word stands: new (never practised) · seen (only looked at) · weak (learnt, not remembered) · learning · known (remembered well) */
+  function wordState(id) {
+    const st = (save.stat || {})[id], sk = skill(id);
+    if (!st || (!st.r && !st.w)) {
+      if (sk >= 3) return "known";            // older saves: only the skill number is known
+      if (sk > 0) return "learning";
+      if (sk < 0) return "weak";
+      return st && st.v ? "seen" : "new";
+    }
+    const tries = st.r + st.w, rate = st.r / tries, last3 = st.last.slice(-3);
+    if (st.r >= 3 && rate >= 0.75 && last3.every(x => x)) return "known";
+    if (rate < 0.5 || (st.last.length && !st.last[st.last.length - 1]) || sk < 0) return "weak";
+    return "learning";
+  }
   function pickWeighted(list, avoid) {
     const pool = list.filter(w => w.id !== avoid);
     const weights = pool.map(w => 1 + Math.max(0, 1 - skill(w.id)) * 1.4);
@@ -556,9 +579,11 @@ window.LS = (() => {
     WEEKS, MONTHS, LETTERS, WORDS, W, SUPPLIES, TEXT, I, lineFor, wordKey, slug: LS_.slug, qaLines: LS_.qaLines,
     isDone, markDone,
     EXAMS: LS_.EXAMS, EXAM_KINDS: LS_.EXAM_KINDS, TEACHER: LS_.TEACHER,
-    FOOD: LS_.FOOD, needs, need,
+    FOOD: LS_.FOOD, SHOP: LS_.SHOP, shopItem: LS_.shopItem, needs, need,
     STICKERS, STARS_PER_STICKER, STARTER, stickerArt, stickerOf, nextStickerIn, owns, count, owned, isConsumable, consume, save, persist, renderStars,
-    skill, learn, pickWeighted,
+    skill, learn, pickWeighted, seen, wordState,
+    /* iPhone/iPad: the audio session must allow recording while the microphone is used */
+    micMode: on => { try { if (navigator.audioSession) navigator.audioSession.type = on ? "play-and-record" : "playback"; } catch (e) { /* */ } },
     say, hush, praise, encourage, slowLine, sfx, preload, addStar, burst, floaters, celebrate, closeCelebrate, isCelebrating, startSession,
     buddy, buddyHTML, setSvgMood, showGate, mountHeader,
     pauseMusic: () => setMusicGain(0, 0.3), resumeMusic: () => setMusicGain(musicLevel(), 0.8),
