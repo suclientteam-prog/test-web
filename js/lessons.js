@@ -604,6 +604,7 @@ window.LESSONS = (() => {
     test_start: "Let's start the test!", test_done: "You finished the test! Well done!",
     // supermarket aisles, copy-the-cards game, review, the microphone
     shop_pick: "What shall we buy today?", copy_cards: "Look! Make the same cards!", copy_more: "More cards!",
+    num_go: "Let's find the numbers! Listen carefully!", num_more: "Yay! More numbers!",
     review_all: "Let's review everything!", weak_words: "Let's practise these words!",
     t_yourvoice: "Listen! This is you!", t_hear_you: "I can hear you!", t_tap_mic: "Tap the microphone and talk!",
     slow1: "Take your time.", slow2: "Listen carefully.", slow3: "Are you ready? Tap your answer!", need_help: "Need help? Look at the shining one!",
@@ -735,6 +736,7 @@ window.LESSONS = (() => {
       if (s.say && !L[s.voice]) L[s.voice] = s.say;
     });
     L.go_park = "Let's go to the park!";
+    ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"].forEach((t, i) => { L["num_" + (i + 1)] = cap(t) + "!"; L["numq_" + (i + 1)] = "Where is number " + t + "?"; });
     [TEACHER.hello, ...TEACHER.chat].forEach(x => { L[slug(x.q)] = x.q; if (x.a) L[slug(x.a)] = x.a; });
     Object.values(TEACHER.ages).forEach(t => { L[slug(t)] = t; });
     Object.entries(TEACHER.keys).forEach(([k, t]) => { L["t_" + k] = t; });

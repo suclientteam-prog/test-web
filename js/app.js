@@ -106,6 +106,7 @@
     { r: "care",          en: "My friend",     vi: "Chăm sóc bạn nhỏ", im: "e_teddy",    tint: "#ffd6e5" },
     { r: "stickers",      en: "Stickers",      vi: "Sổ sticker",       im: "e_star",     tint: "#fff0b3" },
     { r: "play/bubbles",  en: "Bubble shooter", vi: "Bắn bóng",        im: "e_bubbles",  tint: "#c9e8ff" },
+    { r: "play/numbers",  en: "Find the number", vi: "Nghe và chọn số", art: "123", tint: "#d4f1ff" },
     { r: "play/copy",     en: "Copy the cards", vi: "Kéo thẻ giống mẫu", im: "e_sparkles", tint: "#ffe28a" },
     { r: "play/memory",   en: "Find the same", vi: "Lật thẻ",          im: "e_gift",     tint: "#c7f0b5" },
     { r: "play/match3",   en: "Match 3",       vi: "Xếp 3 hình",       im: "e_party",    tint: "#ffd0dd" },
@@ -116,7 +117,7 @@
   const isOn = d => !OFF.has(d.r.split("/").pop());
   const doorHTML = d => `
     <a class="door" href="#${d.r}" style="--tint:${d.tint}">
-      <span class="door-pic"><img src="${img(d.im)}" alt=""></span>
+      <span class="door-pic">${d.art ? `<span class="door-num" aria-hidden="true"><i>1</i><i>2</i><i>3</i></span>` : `<img src="${img(d.im)}" alt="">`}</span>
       <b>${d.en}</b><span>${d.vi}</span>
     </a>`;
 
@@ -1472,6 +1473,97 @@
     deal(true);
   }
 
+  /* ================= FIND THE NUMBER: hear "Where is number three?", tap one 3 → a crayon circle =================
+     4 levels: 1–3, 1–5, 1–7, 1–10. Every number is on the board, a few twice; one tap answers the question. */
+  const NUM_LEVELS = [{ max: 3, extra: 2, ask: 4 }, { max: 5, extra: 2, ask: 5 }, { max: 7, extra: 2, ask: 6 }, { max: 10, extra: 2, ask: 7 }];
+  const NUM_COLORS = ["#ff5c8a", "#3aa0e8", "#5dbb63", "#ffb020", "#9b6bff", "#ff7a3d", "#1fb5a8", "#e84a5f", "#4f7cff", "#c45cd6"];
+  function numbers() {
+    const id = pageId;
+    let level = 0;
+    view.innerHTML = `
+      ${head("Find the number", "Nghe và chọn đúng số")}
+      <div class="round-dots" id="rd">${NUM_LEVELS.map(() => "<i></i>").join("")}</div>
+      <div class="nm-bar">
+        <button class="nm-ear" id="nmEar" aria-label="Listen again">🔊</button>
+        <span class="nm-q" id="nmQ" aria-live="polite">Listen!</span>
+      </div>
+      <div class="nm-board" id="nmBoard"></div>`;
+    const board = $("#nmBoard"), q = $("#nmQ");
+    let want = 0, asked = 0, last = 0, misses = 0, busy = true, idle = null;
+    const ask = () => { if (want && !busy) say("numq_" + want); };
+    $("#nmEar").onclick = () => { restart($("#nmEar"), "boing"); ask(); };
+    const hint = () => { const b = $$(`.nm-ball[data-n="${want}"]:not(.done)`, board)[0]; if (b) b.classList.add("hint"); };
+    function nudge() { // slow to answer: ask again, then show a shining one
+      clearTimeout(idle);
+      idle = later(() => {
+        if (busy || !alive(id)) return;
+        if (misses < 2) { misses = 2; say(slowLine(), "numq_" + want); } else { hint(); say("look_shine", "numq_" + want); }
+        nudge();
+      }, 9000);
+    }
+
+    function deal(first) {
+      const lv = NUM_LEVELS[level];
+      const nums = Array.from({ length: lv.max }, (_, i) => i + 1);
+      const all = shuffle([...nums, ...shuffle(nums).slice(0, lv.extra)]);
+      // jittered grid so the balloons never cover each other
+      const cols = all.length <= 4 ? 2 : all.length <= 9 ? 3 : 4;
+      const rows = Math.ceil(all.length / cols);
+      const cells = shuffle(Array.from({ length: cols * rows }, (_, i) => i)).slice(0, all.length);
+      board.style.setProperty("--cols", cols); board.style.setProperty("--rows", rows);
+      board.innerHTML = all.map((n, i) => {
+        const c = cells[i] % cols, r = Math.floor(cells[i] / cols);
+        const x = 5 + (c + 0.5 + (Math.random() - 0.5) * 0.3) / cols * 90, y = 7 + (r + 0.5 + (Math.random() - 0.5) * 0.2) / rows * 86;
+        return `<button class="nm-ball" data-n="${n}" aria-label="${n}" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--c:${NUM_COLORS[n - 1]};--rot:${Math.round((Math.random() - 0.5) * 24)}deg;--d:-${(Math.random() * 2).toFixed(2)}s;--k:${i}">
+          <span class="nm-num">${n}</span>
+          <svg class="nm-ring" viewBox="0 0 120 120" aria-hidden="true"><path pathLength="1" d="M64 10C96 12 113 34 112 60s-22 52-53 52S7 90 8 59 31 9 64 10c18 1 30 8 36 16"/></svg>
+        </button>`;
+      }).join("");
+      asked = 0; last = 0;
+      $$(".nm-ball", board).forEach(b => b.onclick = () => tap(b));
+      busy = true;
+      if (first) say("num_go").then(() => { if (alive(id)) later(next, 200); });
+      else later(next, 700);
+    }
+    function next() {
+      const open = [...new Set($$(".nm-ball:not(.done)", board).map(b => +b.dataset.n))];
+      const choices = open.length > 1 ? open.filter(n => n !== last) : open;
+      want = pick(choices); last = want; misses = 0; busy = false; board.dataset.ready = "1";
+      q.innerHTML = `Where is number <b>?</b>`;
+      ask(); nudge();
+    }
+    async function tap(b) {
+      if (busy || b.classList.contains("done")) return;
+      const n = +b.dataset.n;
+      if (n !== want) {
+        misses++; sfx("bad"); restart(b, "wrong");
+        if (misses >= 2) hint();
+        say("num_" + n, misses >= 2 ? "look_shine" : encourage(), "numq_" + want);
+        nudge();
+        return;
+      }
+      busy = true; clearTimeout(idle); board.dataset.ready = "";
+      $$(".nm-ball.hint", board).forEach(x => x.classList.remove("hint"));
+      b.classList.add("done"); sfx("good"); later(() => sfx("sparkle"), 250); L.burst(b, 10);
+      q.innerHTML = `Number <b style="color:${NUM_COLORS[n - 1]}">${n}</b>!`;
+      asked++;
+      const lv = NUM_LEVELS[level];
+      if (asked % 2 === 0 || asked === lv.ask) addStar(1, b);
+      await say("num_" + n, praise());
+      if (!alive(id)) return;
+      if (asked < lv.ask && $$(".nm-ball:not(.done)", board).length) { later(next, 250); return; }
+      $$("#rd i")[level].classList.add("on");
+      level++;
+      if (level >= NUM_LEVELS.length) { finish("numbers"); addStar(2); celebrate({ again: () => render(numbers) }); return; }
+      sfx("fanfare"); L.floaters(board, "e_balloon", 6);
+      $$(".nm-ball", board).forEach(x => x.classList.add("away"));
+      q.textContent = "Level " + (level + 1) + "!";
+      await say("num_more");
+      if (alive(id)) deal(false);
+    }
+    deal(true);
+  }
+
   /* ================= SCHOOL THINGS: pack my bag ================= */
   function pack() {
     const id = pageId;
@@ -2705,11 +2797,11 @@
      #w/<week>  #w/<week>/<activity>   #m/<month>  #m/<month>/<activity>   #play/<game> */
   const ACTS = {
     words: () => words(), find: () => quiz("find"), qa: () => quiz("qa"), mix: () => quiz("mix"), say: sayIt,
-    letter, explore, gingerbread, tidy, pack, moon, taphear, bubbles, match3, shadow, memory, copy: copyCards,
+    letter, explore, gingerbread, tidy, pack, moon, taphear, bubbles, match3, shadow, memory, copy: copyCards, numbers,
     teacher: () => ctx.exam ? teacher({ title: ["Speaking test", "Thi nói – cô hỏi, Mây trả lời"], intro: "t_speak", n: 6 }) : teacher(),
     peekaboo: match3, // Peekaboo was replaced by Match 3 (old links)
   };
-  const OLD_GAMES = ["taphear", "bubbles", "match3", "peekaboo", "shadow", "memory", "copy"];
+  const OLD_GAMES = ["taphear", "bubbles", "match3", "peekaboo", "shadow", "memory", "copy", "numbers"];
   function resolve(hash) {
     const [a, b, c] = hash.split("/");
     if ([a, b, c].some(x => OFF.has(x) || (x === "peekaboo" && OFF.has("match3")))) { ctx = playCtx(); return ["home", home]; } // turned-off games
