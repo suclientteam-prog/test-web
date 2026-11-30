@@ -64,7 +64,7 @@
   const finish = act => L.markDone(ctx.scope, act);
   const STEPS = ["words", "find", "qa"];
   const starsHTML = scope => `<span class="wstars" aria-label="Stars">${STEPS.map(s => `<i class="${L.isDone(scope, s) ? "on" : ""}">${I.star}</i>`).join("")}</span>`;
-  const TINT = { camp: "#c7f0b5", picnic: "#ffe0b8", vietnam: "#ffd2cc", school: "#ffe28a", moon: "#ddd6ff", face: "#ffd6e5", family: "#c9e8ff", halloween: "#ffd7a8", shapes: "#d4f1ff",
+  const TINT = { camp: "#c7f0b5", picnic: "#ffe0b8", vietnam: "#ffd2cc", school: "#ffe28a", moon: "#ddd6ff", face: "#ffd6e5", family: "#c9e8ff", halloween: "#ffd7a8", shapes: "#d4f1ff", birds: "#dff3ff",
     abc: "#fde2ff", color: "#fff1c4", sea: "#cdeffd", beach: "#ffeec2", summer: "#ffe0cc", places: "#d9f7d0", clothes: "#f0e0ff" };
 
   let cleaners = [];

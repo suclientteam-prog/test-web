@@ -100,6 +100,11 @@ window.LESSONS = (() => {
     { id: "circle",     en: "circle",       vi: "hình tròn",         a: "a circle" },
     { id: "square",     en: "square",       vi: "hình vuông",        a: "a square" },
     { id: "triangle",   en: "triangle",     vi: "hình tam giác",     a: "a triangle" },
+    // Tháng 12 – tuần 1: little birds, letter I, friends (bird, igloo, iguana are above / in the summer words)
+    { id: "comeback",   en: "come back",    vi: "bay về",            a: "come back", find: "Find come back." },
+    { id: "flyaway",    en: "fly away",     vi: "bay đi",            a: "fly away", find: "Find fly away." },
+    { id: "ink",        en: "ink",          vi: "lọ mực",            a: "ink", find: "Find the ink." },
+    { id: "friends",    en: "friends",      vi: "những người bạn",   a: "friends", pl: true, find: "Find the friends." },
     // Trước tháng 8 (hè) – flashcards of the summer class (Downloads/english-nemo2), deduplicated:
     // words already above (apple, ant, bird, banana, girl, juice, nose, pineapple, rabbit, water, yellow, red, blue,
     // beach, picnic, camping, hot dog, ice cream, mountains) keep their picture and are reused by id.
@@ -209,6 +214,8 @@ window.LESSONS = (() => {
     { id: "n_girl1",    en: "one girl",     vi: "một bạn gái",       a: "one girl", noQuiz: true },
     { id: "n_girl2",    en: "two girls",    vi: "hai bạn gái",       a: "two girls", noQuiz: true },
     { id: "n_kids2",    en: "two children", vi: "hai bạn nhỏ",       a: "two children", noQuiz: true },
+    { id: "n_bird1",    en: "one bird",     vi: "một con chim",      a: "one bird", noQuiz: true },
+    { id: "n_bird2",    en: "two birds",    vi: "hai con chim",      a: "two birds", noQuiz: true },
   ];
   const EDGES = ["#ff4f9a", "#ff2d2d", "#a83232", "#7a3a10", "#f07a10", "#7cc02a", "#1a8ac6", "#8a4fd8", "#e0a800"];
   WORDS.forEach((w, i) => { w.edge = EDGES[i % EDGES.length]; });
@@ -457,6 +464,30 @@ window.LESSONS = (() => {
       ],
       extra: [],
     },
+    {
+      id: "t12w1", month: 12, from: "2026-11-30", to: "2026-12-04", dates: "30/11 – 04/12",
+      en: "Little birds, letter I & friends", vi: "Chú chim nhỏ, chữ I & bạn bè", theme: "birds", cover: "flyaway",
+      days: [
+        { d: "30/11 + 01, 04/12", words: ["bird", "flyaway", "comeback"] },
+        { d: "30/11 + 01, 04/12", words: ["one", "two"], review: true },
+        { d: "02, 04/12", words: ["igloo", "iguana", "ink"] },
+        { d: "03, 04/12", words: ["friends"] },
+        { d: "03, 04/12", words: ["boy", "girl", "children"], review: true },
+        { d: "03, 04/12", words: ["red", "blue", "yellow"], review: true },
+        { d: "04/12", words: ["circle", "square", "triangle"], review: true },
+      ],
+      letter: "I",
+      qa: [
+        { type: "ask", q: "How many birds are there?", a: "{a}.", items: ["n_bird1", "n_bird2"] },
+        { type: "say", lines: ["One little bird.", "Two little birds."], pic: "bird" },
+        { type: "say", lines: ["Fly away, little bird!", "Come back, little bird!"], pic: "flyaway" },
+        { type: "ask", q: "What is this?", a: "This is {a}.", items: ["igloo", "iguana", "ink"] },
+        { type: "say", lines: ["I have friends."], pic: "friends" },
+        { type: "ask", q: "What is it?", a: "It's {a}.", items: ["circle", "square", "triangle"] },
+        { type: "say", lines: ["It's a blue square."], pic: "square" },
+      ],
+      extra: ["letter"],
+    },
   ];
   const MONTHS = [
     { id: 7,  en: "Summer",   vi: "Trước tháng 8", art: "sun" },
@@ -464,6 +495,7 @@ window.LESSONS = (() => {
     { id: 9,  en: "September", vi: "Tháng 9", art: "school" },
     { id: 10, en: "October",  vi: "Tháng 10", art: "pumpkin" },
     { id: 11, en: "November", vi: "Tháng 11", art: "triangle" },
+    { id: 12, en: "December", vi: "Tháng 12", art: "flyaway" },
   ];
 
   /* ---------- tests (the school's "Lịch thi" sheets) ----------
@@ -512,6 +544,7 @@ window.LESSONS = (() => {
     S: { up: "S", low: "s", words: ["school", "scissors", "snake"], sound: "s_hiss", soundText: "sss", color: "#5dbb63" },
     A: { up: "A", low: "a", words: ["ant", "apple", "angry"], sound: "snd_a", soundText: "a, a, ant!", color: "#ff5c8a" },
     P: { up: "P", low: "p", words: ["paintbrush", "pencil", "pineapple"], sound: "snd_p", soundText: "p, p, pineapple!", color: "#3aa0e8" },
+    I: { up: "I", low: "i", words: ["igloo", "iguana", "ink"], sound: "snd_i", soundText: "i, i, igloo!", color: "#8a4fd8" },
   };
 
   /* ---------- voice lines ---------- */
@@ -528,7 +561,7 @@ window.LESSONS = (() => {
   /* fixed lines used by the games (file name = key) */
   const UI = {
     q_letter: "What letter is it?", q_sound: "What sound is it?", a_sound: "Sound", s_hiss: "sss",
-    a_letter: "Letter S.", a_letter_A: "Letter A.", a_letter_P: "Letter P.", snd_a: "a, a, ant!", snd_p: "p, p, pineapple!",
+    a_letter: "Letter S.", a_letter_A: "Letter A.", a_letter_P: "Letter P.", a_letter_I: "Letter I.", snd_a: "a, a, ant!", snd_p: "p, p, pineapple!", snd_i: "i, i, igloo!",
     q_this: "What is this?", q_have: "What do you have?", q_whatisit: "What is it?", q_who: "Who is this?",
     tidy_intro: "Let's tidy up!", w_tidyup: "Tidy up!", done: "All tidy! Good job!",
     ok1: "Great job!", ok2: "Well done!", ok3: "Super!", yay: "Yay!", hooray: "Hooray!", no1: "Oops! Try again.", think: "Hmm. Try again!",

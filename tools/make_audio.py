@@ -18,7 +18,7 @@ from piper import PiperVoice
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "assets" / "audio"
 # letter sounds are spelled with phonemes (plain "a" would be read as the letter name)
-PHONEMES = {"snd_a": "[[ˈæ, ˈæ,]] ant!", "snd_p": "[[pʰə, pʰə,]] pineapple!"}
+PHONEMES = {"snd_a": "[[ˈæ, ˈæ,]] ant!", "snd_p": "[[pʰə, pʰə,]] pineapple!", "snd_i": "[[ˈɪ, ˈɪ,]] igloo!"}
 # the English voice cannot read Vietnamese letters: "Mây" is spoken as "May"
 SPOKEN = {"Mây": "May"}
 
