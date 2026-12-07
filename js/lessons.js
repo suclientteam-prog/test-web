@@ -105,6 +105,13 @@ window.LESSONS = (() => {
     { id: "flyaway",    en: "fly away",     vi: "bay đi",            a: "fly away", find: "Find fly away." },
     { id: "ink",        en: "ink",          vi: "lọ mực",            a: "ink", find: "Find the ink." },
     { id: "friends",    en: "friends",      vi: "những người bạn",   a: "friends", pl: true, find: "Find the friends." },
+    // Tháng 12 – tuần 2: fruit, colors, big & small, bat, hungry (apple, banana, colors, one, two are above)
+    { id: "orangefruit", en: "orange",      vi: "quả cam",           a: "an orange", find: "Find the orange." },
+    { id: "pear",       en: "pear",         vi: "quả lê",            a: "a pear" },
+    { id: "big",        en: "big",          vi: "to",                a: "big", find: "Find big." },
+    { id: "small",      en: "small",        vi: "nhỏ",               a: "small", find: "Find small." },
+    { id: "bat",        en: "bat",          vi: "con dơi",           a: "a bat" },
+    { id: "hungry",     en: "hungry",       vi: "đói bụng",          a: "hungry", find: "Who is hungry?" },
     // Trước tháng 8 (hè) – flashcards of the summer class (Downloads/english-nemo2), deduplicated:
     // words already above (apple, ant, bird, banana, girl, juice, nose, pineapple, rabbit, water, yellow, red, blue,
     // beach, picnic, camping, hot dog, ice cream, mountains) keep their picture and are reused by id.
@@ -488,6 +495,29 @@ window.LESSONS = (() => {
       ],
       extra: ["letter"],
     },
+    {
+      id: "t12w2", month: 12, from: "2026-12-07", to: "2026-12-11", dates: "07 – 11/12",
+      en: "Fruit, colors, big & small", vi: "Hoa quả, màu sắc, to & nhỏ", theme: "fruit", cover: "pear",
+      days: [
+        { d: "07 – 11/12", words: ["apple", "banana", "orangefruit", "pear"] },
+        { d: "07 – 09/12", words: ["red", "yellow", "orange", "green"], review: true },
+        { d: "08 – 11/12", words: ["big", "small"] },
+        { d: "10, 11/12", words: ["bat", "hungry"] },
+        { d: "10, 11/12", words: ["one", "two"], review: true },
+      ],
+      qa: [
+        { type: "ask", q: "What do you like to eat?", a: "I like to eat {en}s.", items: ["apple", "banana", "orangefruit", "pear"] },
+        { type: "ask", q: "What has Annie got?", a: "Annie has got {a}.", items: ["apple", "banana", "orangefruit", "pear"] },
+        { type: "ask", q: "What color is it?", a: "It's {en}.", items: ["red", "yellow", "orange", "green"] },
+        { type: "ask", q: "Is it big or small?", a: "It's {en}.", items: ["big", "small"] },
+        { type: "say", lines: ["It is a big green pear."], pic: "pear" },
+        { type: "say", lines: ["It is a small red apple."], pic: "apple" },
+        { type: "say", lines: ["It is a big yellow banana."], pic: "banana" },
+        { type: "ask", q: "What is it?", a: "It's {a}.", items: ["bat", "orangefruit"] },
+        { type: "say", lines: ["I'm hungry!", "I like to eat apples."], pic: "hungry" },
+      ],
+      extra: [],
+    },
   ];
   const MONTHS = [
     { id: 7,  en: "Summer",   vi: "Trước tháng 8", art: "sun" },
@@ -495,7 +525,7 @@ window.LESSONS = (() => {
     { id: 9,  en: "September", vi: "Tháng 9", art: "school" },
     { id: 10, en: "October",  vi: "Tháng 10", art: "pumpkin" },
     { id: 11, en: "November", vi: "Tháng 11", art: "triangle" },
-    { id: 12, en: "December", vi: "Tháng 12", art: "flyaway" },
+    { id: 12, en: "December", vi: "Tháng 12", art: "pear" },
   ];
 
   /* ---------- tests (the school's "Lịch thi" sheets) ----------
@@ -613,7 +643,7 @@ window.LESSONS = (() => {
   /* ---------- stickers: one for every 5 stars, drawn at random (doubles are counted).
      Every sticker is used in "My friend": food → Eat, wear → Dress, scene/deco → Play, bath/sleep → their rooms.
      voice: an older line key that already has an mp3; otherwise the key is made from the kind (eat_, put_, go_, use_) */
-  const FOOD = ["apple", "banana", "sandwich", "hotdog", "icecream", "water", "juice", "milk", "mooncake", "pineapple", "egg", "lemon", "coconut", "seafood", "sausages"];
+  const FOOD = ["apple", "banana", "orangefruit", "pear", "sandwich", "hotdog", "icecream", "water", "juice", "milk", "mooncake", "pineapple", "egg", "lemon", "coconut", "seafood", "sausages"];
   const STICKERS = [
     // food
     { id: "banana", en: "banana", art: "e_banana", kind: "food", say: "Eat a banana." },
@@ -705,7 +735,7 @@ window.LESSONS = (() => {
   const SHOP_A = { strawberry: "a strawberry", grapes: "some grapes", cupcake: "a cupcake", pizza: "some pizza", doughnut: "a doughnut",
     cookie: "a cookie", shoes: "shoes", socks: "socks", teddy: "a teddy bear", balloon: "a balloon", carrot: "a carrot", lollipop: "a lollipop" };
   const SHOP = [
-    { id: "fruit",   en: "Fruit",         vi: "Hoa quả",          art: "pineapple", items: ["apple", "banana", "pineapple", "watermelon", "lemon", "coconut", "strawberry", "grapes"] },
+    { id: "fruit",   en: "Fruit",         vi: "Hoa quả",          art: "pineapple", items: ["apple", "banana", "orangefruit", "pear", "pineapple", "watermelon", "lemon", "coconut", "strawberry", "grapes"] },
     { id: "food",    en: "Food & drinks", vi: "Đồ ăn, đồ uống",   art: "sandwich",  items: ["sandwich", "hotdog", "icecream", "mooncake", "egg", "sausages", "seafood", "water", "juice", "milk", "cupcake", "pizza", "doughnut", "cookie", "carrot"] },
     { id: "clothes", en: "Clothes",       vi: "Quần áo",          art: "dress",     items: ["hat", "dress", "skirt", "shorts", "tshirt", "sunglasses", "bag", "shoes", "socks", "umbrella"] },
     { id: "toys",    en: "Toys",          vi: "Đồ chơi",          art: "ball",      items: ["ball", "kite", "doll", "yoyo", "teddy", "balloon", "car", "plane", "bike", "lollipop"] },
