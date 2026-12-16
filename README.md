@@ -82,3 +82,10 @@ Outings make it happy but tired and hungry (exercise most), so the child goes ba
   different shopping list ("I need a kite.").
 - **Talk with teacher**: the 🎤 is ready at once, works on iPhone/iPad (audio session switches to play-and-record),
   shows the seconds, plays Mây's voice back, and explains what to do when the microphone is blocked.
+
+## Find the sticker (2026-12-16)
+
+- Play corner → **Find the sticker** (`#play/hunt`, one map: `#play/hunt/<map>`): 8 maps (kitchen, bedroom, living room, classroom,
+  park, beach, zoo, night party). Mây hears a class sentence and taps its sticker in the scene.
+- The sentences come from the `qa` structures of every week taught so far. Maps, places and which words go where: `js/scenes.js`.
+  A new word joins the game when its id is added to a map there.

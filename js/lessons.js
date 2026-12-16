@@ -665,6 +665,9 @@ window.LESSONS = (() => {
     // supermarket aisles, copy-the-cards game, review, the microphone
     shop_pick: "What shall we buy today?", copy_cards: "Look! Make the same cards!", copy_more: "More cards!",
     num_go: "Let's find the numbers! Listen carefully!", num_more: "Yay! More numbers!",
+    hunt_pick: "Where shall we look for stickers?", hunt_go: "Listen, and find the sticker!", hunt_done: "You found all the stickers!",
+    hunt_in_kitchen: "Let's look in the kitchen!", hunt_in_bedroom: "Let's look in the bedroom!", hunt_in_living: "Let's look in the living room!", hunt_in_class: "Let's look in the classroom!",
+    hunt_in_park: "Let's look in the park!", hunt_in_beach: "Let's look at the beach!", hunt_in_zoo: "Let's look in the zoo!", hunt_in_night: "Let's look at the night party!",
     review_all: "Let's review everything!", weak_words: "Let's practise these words!",
     t_yourvoice: "Listen! This is you!", t_hear_you: "I can hear you!", t_tap_mic: "Tap the microphone and talk!",
     slow1: "Take your time.", slow2: "Listen carefully.", slow3: "Are you ready? Tap your answer!", need_help: "Need help? Look at the shining one!",

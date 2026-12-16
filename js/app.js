@@ -106,6 +106,7 @@
     { r: "care",          en: "My friend",     vi: "Chăm sóc bạn nhỏ", im: "e_teddy",    tint: "#ffd6e5" },
     { r: "stickers",      en: "Stickers",      vi: "Sổ sticker",       im: "e_star",     tint: "#fff0b3" },
     { r: "play/bubbles",  en: "Bubble shooter", vi: "Bắn bóng",        im: "e_bubbles",  tint: "#c9e8ff" },
+    { r: "play/hunt",     en: "Find the sticker", vi: "Nghe câu, tìm sticker", im: "f_castle", tint: "#e6f7c8" },
     { r: "play/numbers",  en: "Find the number", vi: "Nghe và chọn số", art: "123", tint: "#d4f1ff" },
     { r: "play/copy",     en: "Copy the cards", vi: "Kéo thẻ giống mẫu", im: "e_sparkles", tint: "#ffe28a" },
     { r: "play/memory",   en: "Find the same", vi: "Lật thẻ",          im: "e_gift",     tint: "#c7f0b5" },
@@ -1564,6 +1565,121 @@
     deal(true);
   }
 
+  /* ================= FIND THE STICKER: pick a map, hear a class sentence, tap the right sticker =================
+     Maps are in js/scenes.js. Sentences = the "Cấu trúc" of every week taught so far, so a new week brings new ones.
+     First visit of a map: 8 stickers, 5 questions; after it is finished once: 10 stickers, 6 questions. */
+  const HUNT = window.SCENES;
+  /* the sentences that can be answered with the picture of a word: what is heard (ask) and what is said when it is found (then) */
+  function huntLines(id) {
+    const out = [], w = W[id];
+    const add = (ask, then, text) => { if (!HUNT.SKIP.includes(text)) out.push({ ask: ask.map(slug), then: slug(then), text }); };
+    WEEKS.filter(wk => wk.from <= TODAY).forEach(wk => wk.qa.forEach(qa => {
+      if (qa.type === "say") {
+        if (qa.pic === id) qa.lines.filter(t => t.toLowerCase().includes(w.en.toLowerCase())).forEach(t => add([t], t, t));
+      } else if (qa.items.includes(id)) {
+        const t = L.qaLines(qa, id);
+        if (qa.type === "ask") add([t.q, t.a], t.a, t.a.toLowerCase().startsWith(w.en.toLowerCase()) ? t.q + " " + t.a : t.a); // "Yogurt." alone: show the question too
+        else add([t.q], qa.type === "yesno" ? t.yes : t.a, t.q);
+      }
+    }));
+    return out;
+  }
+  const apart = (a, b) => sameAs(W[a], W[b]) || HUNT.APART.some(g => g.includes(a) && g.includes(b));
+  /* the stickers of one round (weak words come up more); each one gets a free place of its kind */
+  function huntDeal(map, n) {
+    const free = Object.fromEntries(Object.entries(map.spots).map(([k, s]) => [k, shuffle(s)]));
+    let pool = Object.entries(map.words).flatMap(([k, ids]) => ids.map(id => ({ id, kind: k }))).filter(x => huntLines(x.id).length);
+    const out = [];
+    while (out.length < n && pool.length) {
+      const { id } = L.pickWeighted(pool), it = pool.find(x => x.id === id);
+      out.push({ ...it, at: free[it.kind].pop() });
+      pool = pool.filter(x => x.id !== id && free[x.kind].length && !apart(x.id, id));
+    }
+    return out;
+  }
+  const huntMap = id => HUNT.MAPS.find(m => m.id === id);
+
+  function huntMaps() {
+    view.innerHTML = `
+      ${head("Find the sticker", "Chọn một nơi để đi tìm sticker")}
+      <nav class="hunt-maps" aria-label="Maps">${HUNT.MAPS.map(m => `
+        <a class="hunt-card ${L.isDone("play", "hunt_" + m.id) ? "done" : ""}" href="#play/hunt/${m.id}" data-map="${m.id}" style="--tint:${m.tint}">
+          <span class="hunt-thumb">${HUNT.art(m)}</span>
+          <b>${m.en}</b><span>${m.vi}</span>
+          <i class="hunt-star" aria-hidden="true">${I.star}</i>
+        </a>`).join("")}</nav>`;
+    say("hunt_pick");
+  }
+
+  function hunt(map) {
+    const id = pageId, again = L.isDone("play", "hunt_" + map.id);
+    const things = huntDeal(map, again ? 10 : 8), total = Math.min(again ? 6 : 5, things.length);
+    const queue = things.slice(0, total);
+    view.innerHTML = `
+      ${head(map.en, "Nghe câu và tìm đúng sticker", "#play/hunt")}
+      <div class="nm-bar hunt-bar">
+        <button class="nm-ear" id="huEar" aria-label="Listen again">🔊</button>
+        <span class="nm-q hunt-q" id="huQ" aria-live="polite">Listen!</span>
+      </div>
+      <div class="hunt-stage" id="huStage">${HUNT.art(map)}
+        ${shuffle(things).map((t, i) => `<button class="hunt-st" data-id="${t.id}" aria-label="${W[t.id].en}" style="left:${t.at[0] / 8}%;top:${t.at[1] / 5.2}%;--rot:${Math.round((Math.random() - 0.5) * 12)}deg;--k:${i}"><img src="${img(t.id)}" alt="" draggable="false"></button>`).join("")}
+      </div>
+      <div class="hunt-tray" id="huTray" aria-label="Stickers found">${queue.map(() => "<span></span>").join("")}</div>`;
+    const stage = $("#huStage"), q = $("#huQ"), slots = $$("#huTray span");
+    let now = null, found = 0, misses = 0, busy = true, idle = null, lastText = "";
+    const ask = (...first) => say(...first, ...now.line.ask);
+    const el = wid => $(`.hunt-st[data-id="${wid}"]`, stage);
+    /* the word stays hidden until it is found: listen, do not read */
+    const showLine = open => {
+      const word = W[now.id].en, at = now.line.text.toLowerCase().indexOf(word.toLowerCase()), t = now.line.text;
+      q.innerHTML = at < 0 ? (open ? t : "Listen!") : `${t.slice(0, at)}<b class="${open ? "open" : ""}">${open ? t.slice(at, at + word.length) : "?"}</b>${t.slice(at + word.length)}`;
+    };
+    $("#huEar").onclick = () => { restart($("#huEar"), "boing"); if (now && !busy) ask(); };
+    const hint = () => el(now.id).classList.add("hint");
+    function nudge() { // slow to answer: say it again, then show the shining one
+      clearTimeout(idle);
+      idle = later(() => {
+        if (busy || !alive(id)) return;
+        if (misses < 2) { misses = 2; ask(slowLine()); } else { hint(); ask("look_shine"); }
+        nudge();
+      }, 11000);
+    }
+    function next() {
+      const t = queue[found], lines = huntLines(t.id), other = lines.filter(x => x.text.split(" ")[0] !== lastText.split(" ")[0]);
+      now = { id: t.id, line: pick(other.length ? other : lines) };
+      lastText = now.line.text; misses = 0; busy = false; stage.dataset.want = t.id;
+      showLine(false); ask(); nudge();
+    }
+    async function tap(b) {
+      if (busy || b.classList.contains("found")) return;
+      const wid = b.dataset.id;
+      if (wid !== now.id) {
+        misses++; sfx("bad"); restart(b, "wrong");
+        if (misses >= 2) hint();
+        ask("w_" + wid, misses >= 2 ? "look_shine" : encourage());
+        nudge();
+        return;
+      }
+      busy = true; clearTimeout(idle); stage.dataset.want = "";
+      L.learn(wid, misses === 0);
+      b.classList.remove("hint"); sfx("good"); later(() => sfx("sparkle"), 250); L.burst(b, 10);
+      showLine(true);
+      const slot = slots[found];
+      const flying = fly(b, slot, 0.5, 0.5, img(wid), 700);
+      b.classList.add("found");
+      flying.then(() => { slot.innerHTML = `<img src="${img(wid)}" alt="${W[wid].en}">`; slot.classList.add("on"); sfx("pop"); });
+      found++;
+      if (found % 2 === 0 || found === total) addStar(1, slot);
+      await say(now.line.then, praise());
+      if (!alive(id)) return;
+      if (found < total) { later(next, 300); return; }
+      finish("hunt_" + map.id); addStar(2);
+      celebrate({ sub: "Mây tìm được hết sticker rồi!", voice: ["hooray", "hunt_done"], again: () => render(() => hunt(map)), home: "#play/hunt", homeLabel: "Maps" });
+    }
+    $$(".hunt-st", stage).forEach(b => b.onclick = () => tap(b));
+    say("hunt_in_" + map.id, "hunt_go").then(() => { if (alive(id)) later(next, 200); });
+  }
+
   /* ================= SCHOOL THINGS: pack my bag ================= */
   function pack() {
     const id = pageId;
@@ -2794,7 +2910,7 @@
 
   /* ---------- router ----------
      #home  #stickers  #care  #review  #review/<activity|weak>  #report  #test/<exam>  #test/<exam>/<words|mix|teacher|full>
-     #w/<week>  #w/<week>/<activity>   #m/<month>  #m/<month>/<activity>   #play/<game> */
+     #w/<week>  #w/<week>/<activity>   #m/<month>  #m/<month>/<activity>   #play/<game>  #play/hunt/<map> */
   const ACTS = {
     words: () => words(), find: () => quiz("find"), qa: () => quiz("qa"), mix: () => quiz("mix"), say: sayIt,
     letter, explore, gingerbread, tidy, pack, moon, taphear, bubbles, match3, shadow, memory, copy: copyCards, numbers,
@@ -2829,6 +2945,7 @@
       }
     }
     ctx = playCtx();
+    if (a === "play" && b === "hunt") { const m = huntMap(c); return m ? ["hunt", () => hunt(m)] : ["hunt-maps", huntMaps]; }
     if (a === "play" && OLD_GAMES.includes(b)) return [b, ACTS[b]];
     if (OLD_GAMES.includes(a)) return [a, ACTS[a]]; // links from the old version
     const oldWeek = WEEKS.find(x => x.extra.includes(a));
