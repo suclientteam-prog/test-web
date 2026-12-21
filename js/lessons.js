@@ -117,6 +117,18 @@ window.LESSONS = (() => {
     { id: "doughnut",   en: "doughnut",     vi: "bánh donut",        a: "a doughnut" },
     { id: "sweets",     en: "sweets",       vi: "kẹo",               a: "some sweets", pl: true },
     { id: "yogurt",     en: "yogurt",       vi: "sữa chua",          a: "some yogurt" },
+    // Tháng 12 – tuần 4: numbers 1 – 10, Christmas (one, two, six, ten, gingerbread, snowy are above)
+    { id: "three",      en: "three",        vi: "số ba",             a: "three", find: "Find number three." },
+    { id: "four",       en: "four",         vi: "số bốn",            a: "four", find: "Find number four." },
+    { id: "five",       en: "five",         vi: "số năm",            a: "five", find: "Find number five." },
+    { id: "seven",      en: "seven",        vi: "số bảy",            a: "seven", find: "Find number seven." },
+    { id: "eight",      en: "eight",        vi: "số tám",            a: "eight", find: "Find number eight." },
+    { id: "nine",       en: "nine",         vi: "số chín",           a: "nine", find: "Find number nine." },
+    { id: "santa",      en: "Santa",        vi: "ông già Noel",      a: "Santa" },
+    { id: "gift",       en: "gift",         vi: "món quà",           a: "a gift" },
+    { id: "christmastree", en: "Christmas tree", vi: "cây thông Noel", a: "a Christmas tree" },
+    { id: "snowman",    en: "snowman",      vi: "người tuyết",       a: "a snowman" },
+    { id: "cold",       en: "cold",         vi: "lạnh",              a: "cold", find: "Who is cold?" },
     // Trước tháng 8 (hè) – flashcards of the summer class (Downloads/english-nemo2), deduplicated:
     // words already above (apple, ant, bird, banana, girl, juice, nose, pineapple, rabbit, water, yellow, red, blue,
     // beach, picnic, camping, hot dog, ice cream, mountains) keep their picture and are reused by id.
@@ -228,6 +240,9 @@ window.LESSONS = (() => {
     { id: "n_kids2",    en: "two children", vi: "hai bạn nhỏ",       a: "two children", noQuiz: true },
     { id: "n_bird1",    en: "one bird",     vi: "một con chim",      a: "one bird", noQuiz: true },
     { id: "n_bird2",    en: "two birds",    vi: "hai con chim",      a: "two birds", noQuiz: true },
+    { id: "n_gift1",    en: "one gift",     vi: "một món quà",       a: "one gift", noQuiz: true },
+    { id: "n_gift2",    en: "two gifts",    vi: "hai món quà",       a: "two gifts", noQuiz: true },
+    { id: "n_gift3",    en: "three gifts",  vi: "ba món quà",        a: "three gifts", noQuiz: true },
   ];
   const EDGES = ["#ff4f9a", "#ff2d2d", "#a83232", "#7a3a10", "#f07a10", "#7cc02a", "#1a8ac6", "#8a4fd8", "#e0a800"];
   WORDS.forEach((w, i) => { w.edge = EDGES[i % EDGES.length]; });
@@ -547,6 +562,24 @@ window.LESSONS = (() => {
       ],
       extra: ["letter"],
     },
+    {
+      id: "t12w4", month: 12, from: "2026-12-21", to: "2026-12-25", dates: "21 – 25/12",
+      en: "Numbers 1 – 10 & Christmas", vi: "Số đếm 1 – 10 & Giáng sinh", theme: "christmas", cover: "santa",
+      days: [
+        { d: "21 – 25/12", words: ["three", "four", "five", "seven", "eight", "nine"] },
+        { d: "21 – 25/12", words: ["santa", "gift", "christmastree", "snowman", "cold"] },
+        { d: "21 – 25/12", words: ["one", "two", "six", "ten"], review: true },
+        { d: "21 – 25/12", words: ["gingerbread", "snowy"], review: true },
+      ],
+      qa: [
+        { type: "ask", q: "What number is it?", a: "{en}.", items: ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"] },
+        { type: "ask", q: "How many gifts?", a: "{a}.", items: ["n_gift1", "n_gift2", "n_gift3"] },
+        { type: "ask", q: "Who is he?", a: "He is {a}.", items: ["santa", "snowman", "gingerbread"] },
+        { type: "ask", q: "What is this?", a: "This is {a}.", items: ["gift", "christmastree", "snowman"] },
+        { type: "say", lines: ["It is snowy.", "I'm cold!"], pic: "cold" },
+      ],
+      extra: [],
+    },
   ];
   const MONTHS = [
     { id: 7,  en: "Summer",   vi: "Trước tháng 8", art: "sun" },
@@ -554,7 +587,7 @@ window.LESSONS = (() => {
     { id: 9,  en: "September", vi: "Tháng 9", art: "school" },
     { id: 10, en: "October",  vi: "Tháng 10", art: "pumpkin" },
     { id: 11, en: "November", vi: "Tháng 11", art: "triangle" },
-    { id: 12, en: "December", vi: "Tháng 12", art: "doughnut" },
+    { id: 12, en: "December", vi: "Tháng 12", art: "christmastree" },
   ];
 
   /* ---------- tests (the school's "Lịch thi" sheets) ----------

@@ -57,7 +57,7 @@ window.SCENES = (() => {
         + box(30, 284, 70, 116, "#ff8f7a", 26) + box(568, 284, 70, 116, "#ff8f7a", 26)
         + oval(390, 486, 360, 30, "#8fd0f5") + `<ellipse cx="390" cy="486" rx="322" ry="19" fill="none" stroke="#fff" stroke-width="4"/>`,
       spots: { on: [...row(148, 100, 250, 400, 550), ...row(334, 160, 275, 393, 508), ...row(504, 120, 255, 390, 525, 660)] },
-      words: { on: ["mummy", "daddy", "brother", "sister", "grandma", "grandad", "family", "friends", "happy", "sad", "angry", "hungry", "monster", "cat", "dog", "queen", "quiet", "mouse", "violin", "book"] },
+      words: { on: ["mummy", "daddy", "brother", "sister", "grandma", "grandad", "family", "friends", "happy", "sad", "angry", "hungry", "cold", "monster", "santa", "gift", "christmastree", "snowman", "gingerbread", "cat", "dog", "queen", "quiet", "mouse", "violin", "book"] },
     },
     {
       id: "class", en: "Classroom", vi: "Lớp học", tint: "#ffe28a",
@@ -69,7 +69,7 @@ window.SCENES = (() => {
         + oval(400, 490, 340, 24, "#a6dd8f"),
       spots: { board: row(156, 116, 226, 336, 446), on: [...row(330, 84, 200, 316, 484, 600, 716), ...row(504, 140, 270, 400, 530, 660)] },
       words: {
-        board: ["circle", "square", "triangle", "red", "yellow", "blue", "green", "orange", "six", "ten", "star"],
+        board: ["circle", "square", "triangle", "red", "yellow", "blue", "green", "orange", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "star"],
         on: ["backpack", "book", "chair", "crayon", "gluestick", "pencil", "scissors", "pen", "ink", "computer", "teacher", "flag"],
       },
     },
@@ -83,7 +83,7 @@ window.SCENES = (() => {
       spots: { sky: row(140, 160, 290, 420, 550, 670), on: [...row(316, 150, 270, 480), ...row(408, 90, 216, 340, 466, 590, 712), ...row(508, 130, 262, 394, 526, 658)] },
       words: {
         sky: ["sun", "bird", "flyaway", "kite", "plane", "jet", "sunny", "rainy", "windy", "stormy", "snowy"],
-        on: ["flowers", "rose", "dog", "cat", "bike", "ball", "car", "nest", "ant", "rabbit", "mouse", "house", "train", "run", "jump", "lake", "girl", "playing"],
+        on: ["flowers", "rose", "dog", "cat", "bike", "ball", "car", "nest", "ant", "rabbit", "mouse", "house", "train", "run", "jump", "lake", "girl", "playing", "snowman"],
       },
     },
     {
@@ -135,7 +135,7 @@ window.SCENES = (() => {
     ["sun", "sunny"], ["rainy", "stormy", "snowy", "windy"], ["bird", "flyaway"], ["plane", "jet"],
     ["circle", "blue"], ["square", "yellow", "star"], ["triangle", "red"], ["star", "flag"],
     ["sandcastle", "bucket", "shovel"], ["bucket", "starfish"], ["flowers", "rose"], ["juice", "orangefruit", "watermelon"], ["lamp", "campfire", "lantern"],
-    ["girl", "playing"],
+    ["girl", "playing"], ["cold", "snowy", "snowman"], ["santa", "gift"], ["christmastree", "gift"],
   ];
   /* lesson sentences that do not fit the picture of their word (the square is yellow, the bird is one bird) */
   const SKIP = ["It's a blue square.", "Two little birds."];
