@@ -45,7 +45,7 @@ window.SCENES = (() => {
         + box(462, 326, 312, 96, "#ffcf7a", 10) + line("M618 330v88", 4) + dot(598, 374, 6, "#fff", 3) + dot(638, 374, 6, "#fff", 3)
         + oval(400, 488, 350, 28, "#ffb3ca") + `<ellipse cx="400" cy="488" rx="318" ry="18" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="14 12"/>`,
       spots: { on: [...row(152, 366, 476, 586), ...row(324, 96, 208, 318), ...row(328, 516, 618, 720), ...row(502, 130, 265, 400, 535, 670)] },
-      words: { on: ["hat", "dress", "skirt", "shorts", "tshirt", "sunglasses", "towel", "watch", "umbrella", "doll", "ball", "yoyo", "kite", "violin", "fan", "soap", "book"] },
+      words: { on: ["hat", "dress", "skirt", "shorts", "tshirt", "sunglasses", "towel", "watch", "umbrella", "doll", "ball", "yoyo", "kite", "violin", "fan", "soap", "book", "robot", "teddy", "clown", "boat", "toybox", "car"] },
     },
     {
       id: "living", en: "Living room", vi: "Phòng khách", tint: "#ffd6e5",
@@ -57,7 +57,7 @@ window.SCENES = (() => {
         + box(30, 284, 70, 116, "#ff8f7a", 26) + box(568, 284, 70, 116, "#ff8f7a", 26)
         + oval(390, 486, 360, 30, "#8fd0f5") + `<ellipse cx="390" cy="486" rx="322" ry="19" fill="none" stroke="#fff" stroke-width="4"/>`,
       spots: { on: [...row(148, 100, 250, 400, 550), ...row(334, 160, 275, 393, 508), ...row(504, 120, 255, 390, 525, 660)] },
-      words: { on: ["mummy", "daddy", "brother", "sister", "grandma", "grandad", "family", "friends", "happy", "sad", "angry", "hungry", "cold", "monster", "santa", "gift", "christmastree", "snowman", "gingerbread", "cat", "dog", "queen", "quiet", "mouse", "violin", "book"] },
+      words: { on: ["mummy", "daddy", "brother", "sister", "grandma", "grandad", "family", "friends", "happy", "sad", "angry", "hungry", "cold", "monster", "santa", "gift", "christmastree", "snowman", "gingerbread", "cat", "dog", "queen", "quiet", "mouse", "violin", "book", "robot", "teddy", "toybox"] },
     },
     {
       id: "class", en: "Classroom", vi: "Lớp học", tint: "#ffe28a",
@@ -97,7 +97,7 @@ window.SCENES = (() => {
       spots: { sky: row(132, 110, 400, 690), sea: [...row(232, 90, 246, 402, 558, 714), ...row(322, 168, 324, 480, 636)], on: [...row(416, 80, 208, 336, 464, 592, 720)], low: row(512, 144, 272, 400, 528, 656) },
       words: {
         sky: ["sun", "plane", "bird"],
-        sea: ["whale", "shark", "fish", "turtle", "octopus", "jellyfish", "ray", "bananaboat", "swimming"],
+        sea: ["whale", "shark", "fish", "turtle", "octopus", "jellyfish", "ray", "bananaboat", "boat", "swimming"],
         on: ["sandcastle", "bucket", "shovel", "shell", "float", "ball", "towel", "sunglasses", "umbrella", "lobster", "starfish", "coconut", "walrus"],
       },
     },
@@ -136,6 +136,7 @@ window.SCENES = (() => {
     ["circle", "blue"], ["square", "yellow", "star"], ["triangle", "red"], ["star", "flag"],
     ["sandcastle", "bucket", "shovel"], ["bucket", "starfish"], ["flowers", "rose"], ["juice", "orangefruit", "watermelon"], ["lamp", "campfire", "lantern"],
     ["girl", "playing"], ["cold", "snowy", "snowman"], ["santa", "gift"], ["christmastree", "gift"],
+    ["toybox", "car", "teddy"], ["boat", "bananaboat"],
   ];
   /* lesson sentences that do not fit the picture of their word (the square is yellow, the bird is one bird) */
   const SKIP = ["It's a blue square.", "Two little birds."];

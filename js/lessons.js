@@ -129,6 +129,17 @@ window.LESSONS = (() => {
     { id: "christmastree", en: "Christmas tree", vi: "cây thông Noel", a: "a Christmas tree" },
     { id: "snowman",    en: "snowman",      vi: "người tuyết",       a: "a snowman" },
     { id: "cold",       en: "cold",         vi: "lạnh",              a: "cold", find: "Who is cold?" },
+    // Tháng 12 – tuần 5: toys, in / on / under, furniture (ball, car, doll, chair, table, one, two, three are above)
+    { id: "robot",      en: "robot",        vi: "rô-bốt",            a: "a robot" },
+    { id: "teddy",      en: "teddy bear",   vi: "gấu bông",          a: "a teddy bear" },
+    { id: "clown",      en: "clown",        vi: "chú hề",            a: "a clown" },
+    { id: "boat",       en: "boat",         vi: "cái thuyền",        a: "a boat" },
+    { id: "toybox",     en: "toy box",      vi: "thùng đồ chơi",     a: "a toy box" },
+    { id: "in",         en: "in",           vi: "ở trong",           a: "in", find: "Who is in the box?" },
+    { id: "on",         en: "on",           vi: "ở trên",            a: "on", find: "Who is on the box?" },
+    { id: "under",      en: "under",        vi: "ở dưới",            a: "under", find: "Who is under the table?" },
+    { id: "bed",        en: "bed",          vi: "cái giường",        a: "a bed" },
+    { id: "shelf",      en: "shelf",        vi: "cái kệ",            a: "a shelf" },
     // Trước tháng 8 (hè) – flashcards of the summer class (Downloads/english-nemo2), deduplicated:
     // words already above (apple, ant, bird, banana, girl, juice, nose, pineapple, rabbit, water, yellow, red, blue,
     // beach, picnic, camping, hot dog, ice cream, mountains) keep their picture and are reused by id.
@@ -243,6 +254,22 @@ window.LESSONS = (() => {
     { id: "n_gift1",    en: "one gift",     vi: "một món quà",       a: "one gift", noQuiz: true },
     { id: "n_gift2",    en: "two gifts",    vi: "hai món quà",       a: "two gifts", noQuiz: true },
     { id: "n_gift3",    en: "three gifts",  vi: "ba món quà",        a: "three gifts", noQuiz: true },
+    { id: "n_doll1",    en: "one doll",     vi: "một búp bê",        a: "one doll", noQuiz: true },
+    { id: "n_doll2",    en: "two dolls",    vi: "hai búp bê",        a: "two dolls", noQuiz: true },
+    { id: "n_doll3",    en: "three dolls",  vi: "ba búp bê",         a: "three dolls", noQuiz: true },
+    { id: "n_robot1",   en: "one robot",    vi: "một rô-bốt",        a: "one robot", noQuiz: true },
+    { id: "n_robot2",   en: "two robots",   vi: "hai rô-bốt",        a: "two robots", noQuiz: true },
+    { id: "n_robot3",   en: "three robots", vi: "ba rô-bốt",         a: "three robots", noQuiz: true },
+    // place pictures for "Where is …?" (question pictures only, like the counting pictures)
+    { id: "p_ollie_on_table",   en: "on the table",    vi: "trên bàn",       a: "on the table", noQuiz: true, find: "Ollie is on the table." },
+    { id: "p_ollie_under_bed",  en: "under the bed",   vi: "dưới gầm giường", a: "under the bed", noQuiz: true, find: "Ollie is under the bed." },
+    { id: "p_ollie_in_box",     en: "in the toy box",  vi: "trong thùng đồ chơi", a: "in the toy box", noQuiz: true, find: "Ollie is in the toy box." },
+    { id: "p_car_under_bed",    en: "under the bed",   vi: "dưới gầm giường", a: "under the bed", noQuiz: true, find: "The car is under the bed." },
+    { id: "p_car_on_shelf",     en: "on the shelf",    vi: "trên kệ",        a: "on the shelf", noQuiz: true, find: "The car is on the shelf." },
+    { id: "p_car_in_box",       en: "in the toy box",  vi: "trong thùng đồ chơi", a: "in the toy box", noQuiz: true, find: "The car is in the toy box." },
+    { id: "p_ball_on_chair",    en: "on the chair",    vi: "trên ghế",       a: "on the chair", noQuiz: true, find: "The ball is on the chair." },
+    { id: "p_ball_under_table", en: "under the table", vi: "dưới gầm bàn",   a: "under the table", noQuiz: true, find: "The ball is under the table." },
+    { id: "p_ball_in_box",      en: "in the toy box",  vi: "trong thùng đồ chơi", a: "in the toy box", noQuiz: true, find: "The ball is in the toy box." },
   ];
   const EDGES = ["#ff4f9a", "#ff2d2d", "#a83232", "#7a3a10", "#f07a10", "#7cc02a", "#1a8ac6", "#8a4fd8", "#e0a800"];
   WORDS.forEach((w, i) => { w.edge = EDGES[i % EDGES.length]; });
@@ -580,6 +607,27 @@ window.LESSONS = (() => {
       ],
       extra: [],
     },
+    {
+      id: "t12w5", month: 12, from: "2026-12-28", to: "2027-01-01", dates: "28/12 – 01/01",
+      en: "Toys: in, on, under", vi: "Đồ chơi: trong, trên, dưới", theme: "toys", cover: "toybox",
+      days: [
+        { d: "28, 29/12", words: ["ball", "car", "doll", "robot", "teddy", "clown", "boat", "toybox"] },
+        { d: "28, 29/12", words: ["in", "on", "under"] },
+        { d: "29 – 31/12", words: ["bed", "chair", "shelf", "table"] },
+        { d: "31/12", words: ["one", "two", "three"], review: true },
+      ],
+      qa: [
+        { type: "yesno", q: "Is this {a}?", yes: "Yes, it is.", no: "No, it isn't.", scene: "this", items: ["ball", "car", "doll", "robot", "teddy", "clown", "boat", "toybox"] },
+        { type: "ask", q: "Where is Ollie?", a: "Ollie is {en}.", items: ["p_ollie_on_table", "p_ollie_under_bed", "p_ollie_in_box"] },
+        { type: "ask", q: "Where is the car?", a: "The car is {en}.", items: ["p_car_under_bed", "p_car_on_shelf", "p_car_in_box"] },
+        { type: "ask", q: "Where is the ball?", a: "The ball is {en}.", items: ["p_ball_on_chair", "p_ball_under_table", "p_ball_in_box"] },
+        { type: "ask", q: "How many dolls?", a: "{a}.", items: ["n_doll1", "n_doll2", "n_doll3"] },
+        { type: "ask", q: "How many robots?", a: "{a}.", items: ["n_robot1", "n_robot2", "n_robot3"] },
+        { type: "say", lines: ["Put the ball in the box."], pic: "p_ball_in_box" },
+        { type: "say", lines: ["Put the car in the box."], pic: "p_car_in_box" },
+      ],
+      extra: ["toybox"],
+    },
   ];
   const MONTHS = [
     { id: 7,  en: "Summer",   vi: "Trước tháng 8", art: "sun" },
@@ -587,7 +635,7 @@ window.LESSONS = (() => {
     { id: 9,  en: "September", vi: "Tháng 9", art: "school" },
     { id: 10, en: "October",  vi: "Tháng 10", art: "pumpkin" },
     { id: 11, en: "November", vi: "Tháng 11", art: "triangle" },
-    { id: 12, en: "December", vi: "Tháng 12", art: "christmastree" },
+    { id: 12, en: "December", vi: "Tháng 12", art: "toybox" },
   ];
 
   /* ---------- tests (the school's "Lịch thi" sheets) ----------
@@ -680,7 +728,7 @@ window.LESSONS = (() => {
     new_words: "Let's learn new words!", choose_answer: "Listen and choose the answer.", your_turn: "Your turn! Say it with me.",
     say_it: "Say it with me!", tap_explore: "Tap and explore!", found_all: "You found them all!", review_time: "Review time!",
     week_done: "You finished this week! Hooray!", trace_it: "Trace the letter with your finger.", point_now: "Point to it!",
-    look_bag: "Look in your bag.", look_want: "Look! What do you want?", you_said: "Great talking!",
+    look_bag: "Look in your bag.", look_want: "Look! What do you want?", look_this: "Look at the picture.", you_said: "Great talking!",
     ginger_run: "Run, run, as fast as you can!", ginger_catch: "You can't catch me! I'm the gingerbread man!",
     ginger_go: "Help the gingerbread man run!", day_review: "Let's review!", month_review: "Month review!",
     play_out: "Let's go out and play!", decorate: "Let's decorate!", all_used: "Get more stickers to put more!",
@@ -804,7 +852,7 @@ window.LESSONS = (() => {
     { id: "fruit",   en: "Fruit",         vi: "Hoa quả",          art: "pineapple", items: ["apple", "banana", "orangefruit", "pear", "pineapple", "watermelon", "lemon", "coconut", "strawberry", "grapes"] },
     { id: "food",    en: "Food & drinks", vi: "Đồ ăn, đồ uống",   art: "sandwich",  items: ["sandwich", "hotdog", "icecream", "mooncake", "egg", "sausages", "seafood", "water", "juice", "milk", "yogurt", "sweets", "cupcake", "pizza", "doughnut", "cookie", "carrot"] },
     { id: "clothes", en: "Clothes",       vi: "Quần áo",          art: "dress",     items: ["hat", "dress", "skirt", "shorts", "tshirt", "sunglasses", "bag", "shoes", "socks", "umbrella"] },
-    { id: "toys",    en: "Toys",          vi: "Đồ chơi",          art: "ball",      items: ["ball", "kite", "doll", "yoyo", "teddy", "balloon", "car", "plane", "bike", "lollipop"] },
+    { id: "toys",    en: "Toys",          vi: "Đồ chơi",          art: "ball",      items: ["ball", "kite", "doll", "yoyo", "teddy", "balloon", "car", "plane", "bike", "lollipop", "robot", "boat"] },
     { id: "school",  en: "School things", vi: "Đồ dùng học tập",  art: "backpack",  items: ["backpack", "book", "crayon", "gluestick", "pencil", "scissors", "pen", "paintbrush"] },
     { id: "beach",   en: "Beach shop",    vi: "Đồ đi biển",       art: "bucket",    items: ["bucket", "shovel", "float", "ball", "sunglasses", "hat", "towel", "umbrella", "shell"] },
   ];
@@ -815,6 +863,9 @@ window.LESSONS = (() => {
     const s = STICKERS.find(x => x.id === id);
     return s ? { id, en: s.en, a: SHOP_A[id] || "a " + s.en, art: s.art, word: false } : null;
   }
+
+  /* the toys of "Toy box" (week t12w5): "Put the … in the box." */
+  const TOYS = ["ball", "car", "doll", "robot", "teddy", "clown", "boat"];
 
   /* every line the app can say: key → text (used for the voice files and as speech fallback) */
   function allLines() {
@@ -831,6 +882,7 @@ window.LESSONS = (() => {
       if (!L["w_" + s.id]) L["w_" + s.id] = cap(s.en) + ".";
       if (s.say && !L[s.voice]) L[s.voice] = s.say;
     });
+    TOYS.forEach(id => { const t = `Put the ${W[id].en} in the box.`; L[slug(t)] = t; });
     L.go_park = "Let's go to the park!";
     ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"].forEach((t, i) => { L["num_" + (i + 1)] = cap(t) + "!"; L["numq_" + (i + 1)] = "Where is number " + t + "?"; });
     [TEACHER.hello, ...TEACHER.chat].forEach(x => { L[slug(x.q)] = x.q; if (x.a) L[slug(x.a)] = x.a; });
@@ -841,5 +893,5 @@ window.LESSONS = (() => {
     return L;
   }
 
-  return { WORDS, W, WEEKS, MONTHS, EXAMS, EXAM_KINDS, TEACHER, LETTERS, STICKERS, FOOD, SHOP, shopItem, slug, qaLines, allLines };
+  return { WORDS, W, WEEKS, MONTHS, EXAMS, EXAM_KINDS, TEACHER, LETTERS, STICKERS, FOOD, SHOP, TOYS, shopItem, slug, qaLines, allLines };
 })();

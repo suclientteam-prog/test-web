@@ -64,7 +64,7 @@
   const finish = act => L.markDone(ctx.scope, act);
   const STEPS = ["words", "find", "qa"];
   const starsHTML = scope => `<span class="wstars" aria-label="Stars">${STEPS.map(s => `<i class="${L.isDone(scope, s) ? "on" : ""}">${I.star}</i>`).join("")}</span>`;
-  const TINT = { camp: "#c7f0b5", picnic: "#ffe0b8", vietnam: "#ffd2cc", school: "#ffe28a", moon: "#ddd6ff", face: "#ffd6e5", family: "#c9e8ff", halloween: "#ffd7a8", shapes: "#d4f1ff", birds: "#dff3ff", fruit: "#e6f7c8", treats: "#ffe1ef", christmas: "#dff0e4",
+  const TINT = { camp: "#c7f0b5", picnic: "#ffe0b8", vietnam: "#ffd2cc", school: "#ffe28a", moon: "#ddd6ff", face: "#ffd6e5", family: "#c9e8ff", halloween: "#ffd7a8", shapes: "#d4f1ff", birds: "#dff3ff", fruit: "#e6f7c8", treats: "#ffe1ef", christmas: "#dff0e4", toys: "#d6e8ff",
     abc: "#fde2ff", color: "#fff1c4", sea: "#cdeffd", beach: "#ffeec2", summer: "#ffe0cc", places: "#d9f7d0", clothes: "#f0e0ff" };
 
   let cleaners = [];
@@ -187,6 +187,7 @@
   const EXTRA = {
     letter:      wk => ({ en: `Letter ${wk.letter}`, vi: `Chữ ${wk.letter} – tô chữ`, art: `<span class="tile-letter" style="color:${LETTERS[wk.letter].color}">${wk.letter}${LETTERS[wk.letter].low}</span>` }),
     tidy:        () => ({ en: "Tidy up", vi: "Dọn dẹp", im: "tidyup" }),
+    toybox:      () => ({ en: "Toy box", vi: "Cất đồ chơi vào thùng", im: "toybox" }),
     pack:        () => ({ en: "Pack my bag", vi: "Xếp ba lô", im: "backpack" }),
     moon:        () => ({ en: "Moon night", vi: "Đêm Trung thu", im: "lanternbunny" }),
     explore:     wk => ({ en: "Explore", vi: { camp: "Đêm cắm trại", picnic: "Đi dã ngoại", vietnam: "Mừng Quốc khánh", halloween: "Đêm Halloween" }[wk.theme] || "Khám phá", im: wk.cover }),
@@ -649,11 +650,14 @@
       const w = W[r.id], lines = L.qaLines(r.qa, r.id);
       const others = shuffle(r.qa.items.filter(x => x !== r.id && W[x].en !== w.en));
       const yes = Math.random() < 0.5;
-      const lookKey = r.qa.scene === "want" ? "look_want" : "look_bag";
+      const lookKey = { want: "look_want", this: "look_this" }[r.qa.scene] || "look_bag";
       let scene;
       if (r.qa.scene === "want") {
         const wish = yes ? r.id : others[0];
         scene = `<div class="yn-scene want"><span class="wish"><img src="${img(wish)}" alt=""></span><span class="kid" aria-hidden="true">🧒</span><small>Mây muốn món này</small></div>`;
+      } else if (r.qa.scene === "this") {
+        const shown = W[yes ? r.id : others[0]];
+        scene = `<div class="ask-pic" style="--edge:${shown.edge}"><img src="${img(shown.id)}" alt=""></div>`;
       } else {
         const inBag = yes ? [r.id, others[0]] : others.slice(0, 2);
         scene = `<div class="yn-scene bag"><img class="yn-bag" src="${img("campbag")}" alt="Backpack">${shuffle(inBag).map((x, k) => `<img class="in-bag k${k}" src="${img(x)}" alt="">`).join("")}<small>Ba lô của Mây có gì?</small></div>`;
@@ -662,7 +666,7 @@
         <div class="ask">
           ${scene}
           <div class="ask-side">
-            <button class="q-bubble" id="qb"><span class="who" aria-hidden="true">👩‍🏫</span><img src="${img(w.id)}" alt=""><span class="q-text">${lines.q}</span>${I.sound}</button>
+            <button class="q-bubble" id="qb"><span class="who" aria-hidden="true">👩‍🏫</span>${r.qa.scene === "this" ? "" : `<img src="${img(w.id)}" alt="">`}<span class="q-text">${lines.q}</span>${I.sound}</button>
             <div class="answers yn">
               <button class="answer yes" data-ok="${yes ? 1 : 0}"><span class="thumb" aria-hidden="true">👍</span><span>${lines.yes}</span></button>
               <button class="answer no" data-ok="${yes ? 0 : 1}"><span class="thumb" aria-hidden="true">👎</span><span>${lines.no}</span></button>
@@ -2374,11 +2378,15 @@
   }
 
   /* ================= LETTER S week: tidy up ================= */
-  function tidy() {
-    const id = pageId, items = shuffle(SUPPLIES), queue = shuffle(SUPPLIES);
+  /* the same game with the toys of December week 5: "Put the ball in the box." (6 of the 7 toys each time) */
+  const toyBox = () => tidy({ act: "toybox", again: toyBox, items: shuffle(window.LESSONS.TOYS).slice(0, 6), line: t => `Put the ${W[t].en} in the box.`, key: t => slug(`Put the ${W[t].en} in the box.`),
+    title: ["Toy box", "Kéo hoặc chạm đồ chơi để cất vào thùng"] });
+  function tidy(o = {}) {
+    const set = o.items || SUPPLIES, act = o.act || "tidy";
+    const id = pageId, items = shuffle(set), queue = shuffle(set);
     const spots = shuffle([[4, 6, 4, 4], [40, 4, 38, 3], [76, 8, 70, 6], [5, 56, 4, 40], [78, 58, 70, 40], [24, 30, 37, 22]]);
     view.innerHTML = `
-      ${head("Tidy up", "Dọn dẹp – kéo hoặc chạm đồ vật để cất vào hộp")}
+      ${head(...(o.title || ["Tidy up", "Dọn dẹp – kéo hoặc chạm đồ vật để cất vào hộp"]))}
       <div class="task"><button class="btn round pink" id="again" aria-label="Hear again">${I.sound}</button><span class="say" id="task" aria-live="polite">Let's tidy up!</span></div>
       <div class="room" id="room">
         <div class="toybox" id="box">Toy box</div>
@@ -2386,7 +2394,7 @@
       </div>`;
     const box = $("#box"), task = $("#task");
     const current = () => queue[0];
-    const ask = async (...pre) => { if (!current()) return; task.textContent = `Put away the ${W[current()].en}.`; await say(...pre, "put_" + current()); };
+    const ask = async (...pre) => { if (!current()) return; const t = current(); task.textContent = o.line ? o.line(t) : `Put away the ${W[t].en}.`; await say(...pre, o.key ? o.key(t) : "put_" + t); };
     $("#again").onclick = () => ask();
     const overBox = (x, y) => { const b = box.getBoundingClientRect(); return x > b.left - 10 && x < b.right + 10 && y > b.top - 40 && y < b.bottom; };
     function tryPut(el) {
@@ -2399,7 +2407,7 @@
       restart(box, "gulp"); sfx("whoosh"); setTimeout(() => sfx("pop"), 380);
       addStar(1, box); queue.shift();
       if (queue.length) later(() => ask(praise()), 350);
-      else later(async () => { task.textContent = "All tidy!"; await say("done"); if (alive(id)) { finish("tidy"); celebrate({ again: tidy, voice: ["w_tidyup"] }); } }, 600);
+      else later(async () => { task.textContent = "All tidy!"; await say("done"); if (alive(id)) { finish(act); celebrate({ again: o.again || (() => tidy()), voice: ["w_tidyup"] }); } }, 600);
     }
     $$(".toy").forEach(el => {
       let start = null, moved = false;
@@ -2913,7 +2921,7 @@
      #w/<week>  #w/<week>/<activity>   #m/<month>  #m/<month>/<activity>   #play/<game>  #play/hunt/<map> */
   const ACTS = {
     words: () => words(), find: () => quiz("find"), qa: () => quiz("qa"), mix: () => quiz("mix"), say: sayIt,
-    letter, explore, gingerbread, tidy, pack, moon, taphear, bubbles, match3, shadow, memory, copy: copyCards, numbers,
+    letter, explore, gingerbread, tidy: () => tidy(), toybox: toyBox, pack, moon, taphear, bubbles, match3, shadow, memory, copy: copyCards, numbers,
     teacher: () => ctx.exam ? teacher({ title: ["Speaking test", "Thi nói – cô hỏi, Mây trả lời"], intro: "t_speak", n: 6 }) : teacher(),
     peekaboo: match3, // Peekaboo was replaced by Match 3 (old links)
   };
